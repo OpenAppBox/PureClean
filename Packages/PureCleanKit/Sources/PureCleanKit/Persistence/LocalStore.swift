@@ -22,6 +22,7 @@ public struct FileQuery: Sendable, Hashable {
     public var categories: Set<StorageCategory> = []
     public var modifiedBefore: Date?
     public var modifiedAfter: Date?
+    public var createdAfter: Date?
     public var minimumAllocated: Int64 = 0
     public var pathPrefix: String?
     public var nameContains: String?
@@ -206,6 +207,7 @@ public actor LocalStore {
         }
         if let before = query.modifiedBefore { clauses.append("modified < ?"); values.append(.of(before)) }
         if let after = query.modifiedAfter { clauses.append("modified > ?"); values.append(.of(after)) }
+        if let after = query.createdAfter { clauses.append("created > ?"); values.append(.of(after)) }
         if let prefix = query.pathPrefix {
             clauses.append("path LIKE ? ESCAPE '\\'")
             values.append(.text(PathTools.likeEscaped(prefix) + "/%"))
@@ -224,6 +226,16 @@ public actor LocalStore {
     public func search(sessionID: Int64, text: String, limit: Int = 300) throws -> [FileRecord] {
         let s = try db.prepare("SELECT \(Self.entryColumns) FROM entry WHERE session_id = ? AND name_key LIKE ? ESCAPE '\\' AND (flags & \(EntryFlags.hiddenMask)) = 0 ORDER BY allocated DESC LIMIT ?")
         try s.bind(.int(sessionID), .text("%" + PathTools.likeEscaped(SearchKey.make(text)) + "%"), .int(Int64(limit)))
+        return try collect(s)
+    }
+
+    /// Folders with one of these exact names (letter case as Finder compares names), largest first,
+    /// leaving out anything inside a `node_modules` folder (packages' own folders).
+    public func directories(sessionID: Int64, named names: [String], limit: Int = 1000) throws -> [FileRecord] {
+        guard !names.isEmpty else { return [] }
+        let list = names.map { _ in "?" }.joined(separator: ",")
+        let s = try db.prepare("SELECT \(Self.entryColumns) FROM entry WHERE session_id = ? AND kind IN (1, 2) AND name_key IN (\(list)) AND path NOT LIKE '%/node\\_modules/%' ESCAPE '\\' AND (flags & \(EntryFlags.hiddenMask)) = 0 ORDER BY allocated DESC LIMIT ?")
+        try s.bindAll([.int(sessionID)] + names.map { .text(SearchKey.make($0)) } + [.int(Int64(limit))])
         return try collect(s)
     }
 
@@ -288,26 +300,63 @@ public actor LocalStore {
         return out.reversed()
     }
 
-    /// Compares top-level folder sizes between the most recent completed session and the previous
-    /// completed one that scanned the same locations (a home-folder scan and a whole-disk scan are
-    /// not compared).
-    public func topLevelChanges(limit: Int = 15) throws -> [(path: String, previous: Int64, current: Int64)] {
-        let ids = try db.prepare("""
-            SELECT c.id, (SELECT p.id FROM scan_session p WHERE p.status = 'completed' AND p.id < c.id AND p.roots = c.roots
-                          ORDER BY p.id DESC LIMIT 1)
-            FROM scan_session c WHERE c.status = 'completed' ORDER BY c.id DESC LIMIT 1
-            """)
-        guard try ids.step(), !ids.isNull(1) else { return [] }
-        let sessionIDs = [ids.int64(0), ids.int64(1)]
+    // MARK: What grew
+
+    /// Completed scans, newest first, as trends see them.
+    public func trendSessions(limit: Int = 400) throws -> [TrendSession] {
         let s = try db.prepare("""
-            SELECT c.path, COALESCE(p.allocated, 0), c.allocated FROM root_summary c
-            LEFT JOIN root_summary p ON p.path = c.path AND p.session_id = ?
-            WHERE c.session_id = ? AND c.depth = 1 ORDER BY ABS(c.allocated - COALESCE(p.allocated, 0)) DESC LIMIT ?
+            SELECT id, started_at, roots, excluded, summary_min_bytes, has_index FROM scan_session
+            WHERE status = 'completed' ORDER BY id DESC LIMIT ?
             """)
-        try s.bind(.int(sessionIDs[1]), .int(sessionIDs[0]), .int(Int64(limit)))
-        var out: [(String, Int64, Int64)] = []
-        while try s.step() { out.append((s.string(0) ?? "", s.int64(1), s.int64(2))) }
+        try s.bind(.int(Int64(limit)))
+        var out: [TrendSession] = []
+        while try s.step() {
+            let roots = (s.string(2)?.data(using: .utf8)).flatMap { try? JSONDecoder().decode([ScanRoot].self, from: $0) } ?? []
+            let excluded = (s.string(3)?.data(using: .utf8)).flatMap { try? JSONDecoder().decode([String].self, from: $0) } ?? []
+            out.append(TrendSession(id: s.int64(0), startedAt: s.date(1) ?? .distantPast, roots: roots, excludedPaths: excluded,
+                                    detailMinimum: s.isNull(4) ? nil : s.int64(4), hasIndex: s.int64(5) != 0))
+        }
         return out
+    }
+
+    /// Allocated bytes per recorded folder of one scan.
+    public func summaryRows(sessionID: Int64) throws -> [String: Int64] {
+        let s = try db.prepare("SELECT path, allocated FROM root_summary WHERE session_id = ?")
+        try s.bind(.int(sessionID))
+        var out: [String: Int64] = [:]
+        while try s.step() { out[s.string(0) ?? ""] = s.int64(1) }
+        return out
+    }
+
+    /// Bytes PureClean moved to the Trash from `date` on.
+    public func trashedBytes(since date: Date) throws -> Int64 {
+        let s = try db.prepare("SELECT COALESCE(SUM(bytes_trashed), 0) FROM cleanup_operation WHERE started_at >= ?")
+        try s.bind(.of(date))
+        return try s.step() ? s.int64(0) : 0
+    }
+
+    /// Explains what changed in the latest completed scan compared with an earlier one chosen by
+    /// `period`. Nil until two comparable completed scans exist.
+    public func growthReport(period: GrowthPeriod, now: Date = Date(), newFileMinimum: Int64 = 500_000_000) throws -> GrowthReport? {
+        let sessions = try trendSessions()
+        guard let latest = sessions.first,
+              let baseline = GrowthAnalyzer.baseline(for: latest, among: sessions, period: period, now: now) else { return nil }
+        let changes = GrowthAnalyzer.explain(latest: latest, latestRows: try summaryRows(sessionID: latest.id),
+                                             baseline: baseline, baselineRows: try summaryRows(sessionID: baseline.id))
+        var newFiles: [FileRecord] = []
+        if latest.hasIndex {
+            var query = FileQuery()
+            query.createdAfter = baseline.startedAt
+            query.minimumAllocated = newFileMinimum
+            query.limit = 20
+            newFiles = try files(sessionID: latest.id, query: query).filter { GrowthAnalyzer.depth(of: $0.path, in: baseline) != nil }
+        }
+        // A cleanup adjusts the scan that was newest at the time: those made while the baseline was
+        // newest are already in its numbers, so count from the scan that followed it.
+        let next = sessions.last { $0.id > baseline.id } ?? latest
+        return GrowthReport(period: period, latest: latest, baseline: baseline, changes: changes, newLargeFiles: newFiles,
+                            trashedBytes: try trashedBytes(since: next.startedAt),
+                            limitedDetail: latest.detailMinimum == nil || baseline.detailMinimum == nil)
     }
 
     // MARK: Maintenance
@@ -319,6 +368,7 @@ public actor LocalStore {
         try s.bind(.int(Int64(keep)))
         var stale: [Int64] = []
         while try s.step() { stale.append(s.int64(0)) }
+        try pruneDetailedSummaries()
         guard !stale.isEmpty else { return }
         try db.transaction {
             let deleteEntries = try db.prepare("DELETE FROM entry WHERE session_id = ?")
@@ -333,6 +383,15 @@ public actor LocalStore {
         // Pruning frees a whole scan's rows: hand the log's space back now (best effort — a scan
         // still writing simply keeps it until a later checkpoint).
         try? db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    }
+
+    /// Keeps folders below the top level only for the newest `keep` completed scans; top-level rows
+    /// are small and stay for every scan.
+    public func pruneDetailedSummaries(keep: Int = 30) throws {
+        let s = try db.prepare("SELECT id FROM scan_session WHERE status = 'completed' ORDER BY id DESC LIMIT 1 OFFSET ?")
+        try s.bind(.int(Int64(keep - 1)))
+        guard try s.step() else { return }
+        try db.prepare("DELETE FROM root_summary WHERE depth >= 2 AND session_id < ?").run(.int(s.int64(0)))
     }
 
     /// Deletes every scan session, index row, issue and trend summary.

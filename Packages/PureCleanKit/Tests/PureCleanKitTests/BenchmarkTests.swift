@@ -42,7 +42,9 @@ struct BenchmarkTests {
         }
     }
 
-    @Test(.disabled("slow fixture")) func duplicateHashing() async throws {
+    /// Writes a 2.3 GB fixture: also needs `PURECLEAN_BENCH_SLOW=1`.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["PURECLEAN_BENCH_SLOW"] == "1"))
+    func duplicateHashing() async throws {
         let f = try Fixture("bench")
         // 24 pairs of identical 32 MB files (1.5 GB) plus same-size non-duplicates.
         for i in 0..<24 {
@@ -52,10 +54,12 @@ struct BenchmarkTests {
             var other = data; other[other.count / 2] ^= 0xFF
             try f.file("c/\(i).bin", data: other)
         }
-        var groups = 0
-        await time("duplicate search over 72 files / 2.3 GB") {
-            groups = DuplicateFinder().find(roots: [f.path]).groups.count
+        for width in [1, 3] {
+            var groups = 0
+            await time("duplicate search over 72 files / 2.3 GB, \(width) at once") {
+                groups = DuplicateFinder(hashConcurrency: width).find(roots: [f.path]).groups.count
+            }
+            #expect(groups == 24)
         }
-        #expect(groups == 24)
     }
 }

@@ -45,8 +45,15 @@ def P(name, size, cat, days=7, files=1000):
     return n
 
 
-def F(name, size, days=7, cat=None, content=None):
-    return Node(name, size, days, cat, kind=0, content=content)
+def F(name, size, days=7, cat=None, content=None, text=None):
+    n = Node(name, size, days, cat, kind=0, content=content)
+    n.text = text                   # exact file contents (settings files the engine reads)
+    return n
+
+
+def ollama_manifest(config, layers):
+    return json.dumps({"schemaVersion": 2, "config": {"digest": config, "size": 500},
+                       "layers": [{"digest": d, "size": 0, "mediaType": "application/vnd.ollama.image.model"} for d in layers]})
 
 
 def gb(x): return int(x * GB)
@@ -113,6 +120,9 @@ def build_home():
                       D("io.tunnelbox.client", [F("state.data", mb(58), days=12)], cat=APPDATA, days=12)]
     cache_nodes += [D("com.driftsoft.sketchbook", [F("Cache.db", mb(412), days=214)], cat=CACHES, days=214),
                     D("com.parallax.videoconverter", [F("Cache.db", gb(2.06), days=330)], cat=CACHES, days=330)]
+    cache_nodes.append(D("JetBrains", [D("IntelliJIdea2025.3", [F("index.dat", gb(2.6), days=2)]),
+                                       D("IntelliJIdea2024.2", [F("index.dat", gb(1.9), days=260)], days=260),
+                                       D("PyCharm2025.1", [F("index.dat", gb(1.1), days=140)], days=140)], cat=DEV))
     container_nodes = [D(k, [F("Data.db", v, days=3)], cat=APPDATA) for k, v in containers.items()]
     container_nodes.append(D("com.oldvendor.pdfreader", [F("Data.db", mb(186), days=4)], cat=APPDATA, days=4))
 
@@ -148,6 +158,11 @@ def build_home():
         D("Application Support", support_nodes, cat=APPDATA),
         D("Containers", container_nodes, cat=APPDATA),
         developer, logs, prefs, saved, agents,
+        D("Android", [D("sdk", [D("system-images", [F("android-35.img", gb(9.4), days=40), F("android-34.img", gb(4.8), days=200)]),
+                                D("ndk", [F("toolchain.tar", gb(3.4), days=90)]),
+                                D("platforms", [F("android.jar", gb(1.2), days=40)]),
+                                D("emulator", [F("qemu", mb(820), days=40)]),
+                                D("build-tools", [F("d8.jar", mb(640), days=40)])])], cat=DEV),
         D("Mail", [], cat=MAIL, small=(184_331, gb(11.2))),
         D("Mobile Documents", [D("com~apple~CloudDocs", [], small=(42_910, gb(28.4)))], cat=CLOUD),
     ], cat=APPDATA)
@@ -190,10 +205,27 @@ def build_home():
             D("atlas-web", [D("node_modules", [], small=(212_904, gb(1.9))), D("src", [], small=(840, mb(120)))]),
             D("orbit-dashboard", [D("node_modules", [], small=(161_220, gb(1.4))), D("src", [], small=(610, mb(90)))]),
             D("pixelkit-ios", [D("build", [F("PixelKit.app.dSYM.zip", gb(2.6), 9)]), D("Sources", [], small=(1_210, mb(300)))]),
-            D("ml-experiments", [D("datasets", [F("images-2025.tar", gb(12.8), 160, cat=UNCLASSIFIED)]), D(".venv", [], small=(48_000, gb(3.2)))]),
+            D("ml-experiments", [D("datasets", [F("images-2025.tar", gb(12.8), 160, cat=UNCLASSIFIED)]),
+                                 D(".venv", [F("pyvenv.cfg", 200, 160, text="home = /usr/bin\n")], small=(48_000, gb(3.2)))]),
+            D("tidepool-cli", [F("Cargo.toml", 400, 30, text="[package]\nname = \"tidepool\"\n"),
+                               D("target", [D("debug", [F("tidepool", gb(4.3), 30)])]), D("src", [], small=(120, mb(8)))]),
         ], cat=DEV),
         library,
         D(".npm", [D("_cacache", [F("index-v5", gb(2.4), 26)])], cat=DEV),
+        D("go", [D("pkg", [D("mod", [D("github.com", [], small=(84_000, gb(3.6)))])])], cat=DEV),
+        D(".android", [D("avd", [
+            D("Pixel_8_API_35.avd", [F("userdata-qemu.img", gb(7.8), 12), F("config.ini", 300, 12, text="avd.ini.displayname=Pixel 8 (API 35)\n")]),
+            F("Pixel_8_API_35.ini", 200, 12),
+            D("Pixel_Tablet_API_34.avd", [F("userdata-qemu.img", gb(5.1), 96), F("config.ini", 300, 96, text="avd.ini.displayname=Pixel Tablet (API 34)\n")], days=96),
+            F("Pixel_Tablet_API_34.ini", 200, 96)])], cat=DEV),
+        D(".ollama", [D("models", [
+            D("blobs", [F("sha256-llama", gb(4.9), 21), F("sha256-qwen", gb(9.0), 60), F("sha256-adapter", mb(160), 8),
+                        F("sha256-cfg1", 500, 21), F("sha256-cfg2", 500, 60), F("sha256-cfg3", 500, 8)]),
+            D("manifests", [D("registry.ollama.ai", [
+                D("library", [D("llama3.1", [F("8b", 600, 21, text=ollama_manifest("sha256:cfg1", ["sha256:llama"]))]),
+                              D("qwen3", [F("14b", 600, 60, text=ollama_manifest("sha256:cfg2", ["sha256:qwen"]))])]),
+                D("alex", [D("support-bot", [F("latest", 600, 8, text=ollama_manifest("sha256:cfg3", ["sha256:llama", "sha256:adapter"]))])])])]),
+        ])], cat=APPDATA),
         D(".cache", [D("huggingface", [D("hub", [F("models--vision-base-v2.safetensors", gb(9.6), 140), F("models--speech-small.safetensors", gb(4.6), 90)])], cat=APPDATA)], cat=CACHES),
         D("Applications", [P("Retro Arcade.app", gb(9.8), APPS, 300, files=4_120)], cat=APPS),
         D(".Trash", [], cat=SYSTEM, small=(214, mb(420))),
@@ -277,6 +309,9 @@ def main():
             sizes[rel] = {"bytes": node.size, "days": node.mdays, "files": node.files}
         if node.kind == 1 or node.kind == 2:
             os.makedirs(path, exist_ok=True)
+        elif getattr(node, "text", None) is not None:
+            with open(path, "w") as f:
+                f.write(node.text)
         else:
             payload = (f"PureClean demo · {node.content}" if node.content else f"PureClean demo · {rel}").encode()
             with open(path, "wb") as f:

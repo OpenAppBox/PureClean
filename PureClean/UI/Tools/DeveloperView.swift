@@ -21,7 +21,7 @@ struct DeveloperView: View {
             .entrance()
             if model.loadedAt == nil {
                 HeroState(item: .developer, title: model.isLoading ? "Measuring developer storage…" : "Developer storage, explained",
-                          message: "Xcode build data and archives, simulators, package-manager caches, Docker and project dependencies — with what each one is and what removing it costs. Nothing is selected automatically.",
+                          message: "Xcode build data and archives, simulators, Android, package-manager and IDE caches, Docker, AI models and project folders — with what each one is and what removing it costs. Nothing is selected automatically.",
                           busy: model.isLoading) {
                     Button { Task { await model.load() } } label: { Label("Measure", systemImage: "ruler") }
                         .buttonStyle(.glow(hue))
@@ -30,7 +30,7 @@ struct DeveloperView: View {
                 .entrance(0.05)
             } else if model.items.isEmpty {
                 HeroState(item: .developer, symbol: "checkmark.seal.fill", title: "No developer storage found",
-                          message: "None of the Xcode, simulator, package-manager, Docker or model-cache locations PureClean knows exist on this Mac.") { EmptyView() }
+                          message: "None of the developer locations PureClean knows about exist on this Mac.") { EmptyView() }
                     .entrance(0.05)
             } else {
                 hero.entrance(0.04)
@@ -64,7 +64,7 @@ struct DeveloperView: View {
     }
 
     private var devSubtitle: String {
-        guard let loaded = app.developer.loadedAt else { return String(localized: "Xcode, simulators, package managers, Docker and node_modules") }
+        guard let loaded = app.developer.loadedAt else { return String(localized: "Xcode, simulators, Android, package managers, IDEs, Docker, AI models and project folders") }
         return String(localized: "Measured \(loaded.formatted(date: .omitted, time: .shortened)) · inspect first, remove only what you choose")
     }
 
@@ -220,7 +220,13 @@ private struct DeveloperItemDetail: View {
     @Environment(AppModel.self) private var app
     @Environment(\.byteStyle) private var byteStyle
     let item: DeveloperItem
-    @State private var sort: ChildSort = .size
+    @State private var sort: ChildSort
+
+    init(item: DeveloperItem) {
+        self.item = item
+        // One folder per IDE version: versions no longer used are the oldest.
+        _sort = State(initialValue: item.id == "ide.jetbrains" ? .age : .size)
+    }
 
     enum ChildSort: String, CaseIterable, Identifiable {
         case size, age, name
@@ -252,8 +258,8 @@ private struct DeveloperItemDetail: View {
                     if item.id == "sim.devices" { SimulatorPanel() }
                     switch item.handling {
                     case .selectItem: wholeFolder(state: state)
-                    case .selectChildren: children
-                    case .inspectOnly: EmptyView()
+                    case .selectChildren: children(selectable: true)
+                    case .inspectOnly: if !item.children.isEmpty { children(selectable: false) }
                     }
                 }
                 .padding(18)
@@ -315,30 +321,15 @@ private struct DeveloperItemDetail: View {
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
-    private var children: some View {
-        @Bindable var model = app.developer
+    /// The location's contents; inspect-only locations show them without checkboxes.
+    private func children(selectable: Bool) -> some View {
         let rows = sortedChildren
         let largest = max(item.children.map(\.size.allocatedSize).max() ?? 1, 1)
         return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
                 Eyebrow(text: item.children.count == 1 ? "Contents — 1 item" : "Contents — \(item.children.count) items")
                 Spacer()
-                Menu {
-                    Button("All") { model.selection.formUnion(item.children.map(\.path)) }
-                    Section("Not changed for") {
-                        Button("30 Days") { model.selectChildren(of: item, unchangedFor: 30) }
-                        Button("90 Days") { model.selectChildren(of: item, unchangedFor: 90) }
-                        Button("1 Year") { model.selectChildren(of: item, unchangedFor: 365) }
-                    }
-                    Divider()
-                    Button("None") { model.selection.subtract(item.children.map(\.path)) }
-                } label: {
-                    Label("Select", systemImage: "checklist").font(.caption.weight(.medium))
-                }
-                .menuStyle(.borderlessButton)
-                .fixedSize()
-                .disabled(item.children.isEmpty)
-                .help("Select items by age — for example, build data of projects you haven’t opened in months")
+                if selectable { selectMenu }
                 ListMenuPicker(title: "Sort by", symbol: "arrow.up.arrow.down", value: $sort, options: ChildSort.allCases) { $0.title }
             }
             if item.children.isEmpty {
@@ -346,11 +337,31 @@ private struct DeveloperItemDetail: View {
             }
             LazyVStack(spacing: 2) {
                 ForEach(rows) { child in
-                    ChildRow(child: child, title: displayName(of: child), largest: largest,
+                    ChildRow(child: child, title: displayName(of: child), largest: largest, selectable: selectable,
                              subtitle: item.group == .projects ? abbreviate((child.path as NSString).deletingLastPathComponent) : nil)
                 }
             }
         }
+    }
+
+    private var selectMenu: some View {
+        let model = app.developer
+        return Menu {
+            Button("All") { model.selection.formUnion(item.children.map(\.path)) }
+            Section("Not changed for") {
+                Button("30 Days") { model.selectChildren(of: item, unchangedFor: 30) }
+                Button("90 Days") { model.selectChildren(of: item, unchangedFor: 90) }
+                Button("1 Year") { model.selectChildren(of: item, unchangedFor: 365) }
+            }
+            Divider()
+            Button("None") { model.selection.subtract(item.children.map(\.path)) }
+        } label: {
+            Label("Select", systemImage: "checklist").font(.caption.weight(.medium))
+        }
+        .menuStyle(.borderlessButton)
+        .fixedSize()
+        .disabled(item.children.isEmpty)
+        .help("Select items by age — for example, build data of projects you haven’t opened in months")
     }
 
     private var sortedChildren: [DeveloperItem.Child] {
@@ -375,13 +386,16 @@ private struct ChildRow: View {
     let child: DeveloperItem.Child
     let title: String
     let largest: Int64
+    var selectable = true
     var subtitle: String?
 
     var body: some View {
         @Bindable var model = app.developer
-        let on = model.selection.contains(child.path)
+        let on = selectable && model.selection.contains(child.path)
         HStack(spacing: 10) {
-            SetCheckbox(id: child.path, selection: $model.selection, label: String(localized: "Select \(title)"))
+            if selectable {
+                SetCheckbox(id: child.path, selection: $model.selection, label: String(localized: "Select \(title)"))
+            }
             FileIcon(path: child.path, size: 18)
             VStack(alignment: .leading, spacing: 1) {
                 Text(title).lineLimit(1).truncationMode(.middle)
@@ -402,7 +416,10 @@ private struct ChildRow: View {
         .padding(.horizontal, 8).padding(.vertical, 5)
         .background(on ? SidebarItem.developer.hue.opacity(0.10) : Color.clear, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         .contentShape(Rectangle())
-        .onTapGesture { if on { model.selection.remove(child.path) } else { model.selection.insert(child.path) } }
+        .onTapGesture {
+            guard selectable else { return }
+            if on { model.selection.remove(child.path) } else { model.selection.insert(child.path) }
+        }
         .contextMenu {
             Button("Reveal in Finder") { SystemActions.revealInFinder([child.path]) }
             Button("Copy Path") { SystemActions.copyToPasteboard(child.path) }
@@ -493,6 +510,8 @@ extension DeveloperItem.Group {
         switch self {
         case .xcode: Theme.series[0]
         case .simulators: Theme.series[6]
+        case .android: Theme.series[4]
+        case .ides: Theme.series[7]
         case .packageManagers: Theme.series[3]
         case .containers: Theme.series[2]
         case .mlModels: Theme.series[1]
@@ -504,6 +523,8 @@ extension DeveloperItem.Group {
         switch self {
         case .xcode: "hammer.fill"
         case .simulators: "iphone"
+        case .android: "candybarphone"
+        case .ides: "chevron.left.forwardslash.chevron.right"
         case .packageManagers: "shippingbox.fill"
         case .containers: "cube.fill"
         case .mlModels: "brain"
@@ -520,6 +541,8 @@ extension DeveloperItem {
         case "xcode.devicesupport.watchos": "applewatch"
         case "xcode.previews": "eye.fill"
         case "sim.caches": "internaldrive.fill"
+        case "android.sdk": "shippingbox.fill"
+        case "ml.ollama", "ml.lmstudio": "cpu"
         default: group.symbol
         }
     }

@@ -40,6 +40,32 @@ actor GatedRunningApps: RunningAppChecking {
     }
 }
 
+/// A settable clock for code that takes a `now` closure.
+final class TestClock: @unchecked Sendable {
+    private let lock = NSLock()
+    private var seconds: TimeInterval = 0
+    private let origin = Date(timeIntervalSinceReferenceDate: 800_000_000)
+    var now: Date { lock.withLock { origin.addingTimeInterval(seconds) } }
+    func set(_ value: TimeInterval) { lock.withLock { seconds = value } }
+    var elapsed: TimeInterval { lock.withLock { seconds } }
+}
+
+/// Counts running-app queries; apps "start" at the given clock times.
+actor CountingRunningApps: RunningAppChecking {
+    private(set) var queries = 0
+    private let clock: TestClock
+    private let startsAt: [String: TimeInterval]
+    init(clock: TestClock, startsAt: [String: TimeInterval]) {
+        self.clock = clock
+        self.startsAt = startsAt
+    }
+    func runningBundleIdentifiers() async -> Set<String> {
+        queries += 1
+        return Set(startsAt.filter { clock.elapsed >= $0.value }.keys)
+    }
+    func runningBundlePaths() async -> Set<String> { [] }
+}
+
 struct FakeLaunchServices: LaunchServicesQuerying {
     var known: [String: [String]] = [:]
     func applicationPaths(forBundleIdentifier id: String) async -> [String] { known[id] ?? known[id.lowercased()] ?? [] }

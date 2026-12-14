@@ -137,10 +137,8 @@ struct ApplicationsView: View {
         let removable = chosen.filter { !$0.isProtected }
         guard !removable.isEmpty, !preparingUninstall else { return }
         // In the App Sandbox, moving an app needs a grant for the folder that holds it.
-        for folder in Set(removable.map { ($0.path as NSString).deletingLastPathComponent }) where !app.access.hasAccess(to: folder) {
-            let name = FileManager.default.displayName(atPath: folder)
-            guard app.access.request(folder, message: String(localized: "To move apps to the Trash, PureClean needs access to “\(name)”. Choose it and click Allow Access.")) else { return }
-        }
+        let folders = Set(removable.map { ($0.path as NSString).deletingLastPathComponent }).sorted()
+        guard app.ensureAccess(to: folders, purpose: String(localized: "Needed to move apps you uninstall to the Trash."), then: { uninstall(chosen) }) else { return }
         preparingUninstall = true
         Task {
             for installed in removable where app.apps.associations[installed.path] == nil {
@@ -272,6 +270,7 @@ struct AppDetailView: View {
                 if loading && associations == nil {
                     GlassCard { HStack { ProgressView().controlSize(.small); Text("Looking for associated files…").foregroundStyle(.secondary) } }
                 } else if let associations {
+                    if app.privacyProtectedCount(associations) > 0 { PrivacyProtectedNote() }
                     associationGroups(associations)
                 }
             }

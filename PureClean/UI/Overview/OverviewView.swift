@@ -9,13 +9,12 @@ struct OverviewView: View {
     @State private var showingGaps = false
     @State private var showingExplanation = false
     @State private var hoveredSegment: RingSegment.ID?
-    @State private var fullDiskAccess = FullDiskAccess.Status.unknown
     @State private var askForAccess = false
 
     #if DEBUG
-    private let parts = Set((UserDefaults.standard.string(forKey: "PureCleanOverviewParts") ?? "hero,opps,lists,coverage,changes").split(separator: ",").map(String.init))
+    private let parts = Set((UserDefaults.standard.string(forKey: "PureCleanOverviewParts") ?? "hero,details,opps,lists,coverage,changes").split(separator: ",").map(String.init))
     #else
-    private let parts: Set<String> = ["hero", "opps", "lists", "coverage", "changes"]
+    private let parts: Set<String> = ["hero", "details", "opps", "lists", "coverage", "changes"]
     #endif
 
     var body: some View {
@@ -43,14 +42,16 @@ struct OverviewView: View {
             if scan.isBusy {
                 ScanExperienceView()
                     .transition(.scale(scale: 0.96).combined(with: .opacity))
+                if parts.contains("hero") {
+                    GlassCard(padding: 20, tint: SidebarItem.smartClean.hue) { CleanNowPanel(navigate: navigate) }
+                }
             } else if parts.contains("hero") {
                 heroCard.entrance(0.05)
             }
 
             if parts.contains("opps") {
-                // Separate views: background measurements (app sizes, analysis) re-render only these.
-                FreeUpSpaceCard(navigate: navigate).entrance(0.1)
-                OpportunityRow(navigate: navigate).entrance(0.14)
+                // A separate view: background measurements (app sizes, leftovers) re-render only it.
+                MoreToReviewCard(navigate: navigate).entrance(0.1)
             }
 
             if let session = scan.latestSession, !scan.isBusy {
@@ -62,16 +63,19 @@ struct OverviewView: View {
                         largestFolders(session)
                         storageMap(session)
                     }
-                    .entrance(0.18)
+                    .entrance(0.14)
                 }
+                if parts.contains("changes"), scan.growth != nil { WhatGrewCard(navigate: navigate).entrance(0.18) }
                 if parts.contains("coverage") {
-                    HStack(alignment: .top, spacing: 18) {
-                        largestFiles(session)
-                        coverage(session)
+                    DetailsDisclosure("Largest Files and Scan Coverage", key: OverviewDetails.scanKey) {
+                        HStack(alignment: .top, spacing: 18) {
+                            largestFiles(session)
+                            coverage(session)
+                        }
                     }
-                    .entrance(0.24)
+                    .padding(.horizontal, 4)
+                    .entrance(0.22)
                 }
-                if parts.contains("changes"), !scan.changes.isEmpty { changesCard.entrance(0.3) }
             }
         }
         .animation(.spring(response: 0.5, dampingFraction: 0.86), value: scan.isBusy)
@@ -102,55 +106,73 @@ struct OverviewView: View {
 
     // MARK: Hero
 
+    /// The page's one answer: free space, what can go now, and one button to clean it. The disk's
+    /// breakdown is under Details.
     private var heroCard: some View {
         let volume = app.scan.startupVolume
         let segments = diskSegments()
         let total = Double(volume?.totalCapacity ?? 1)
         return GlassCard(padding: 24, tint: SidebarItem.overview.hue) {
-            HStack(alignment: .center, spacing: 34) {
-                RingChart(segments: segments, total: total, lineWidth: 30, hovered: $hoveredSegment) { hovered in
-                    VStack(spacing: 4) {
-                        if let hovered {
-                            Text(hovered.label).font(.headline).multilineTextAlignment(.center).lineLimit(2)
-                            Text(hovered.detail).font(.metric(26)).monospacedDigit()
-                            Text((hovered.value / max(total, 1)).formatted(.percent.precision(.fractionLength(1))) + " of disk")
-                                .font(.caption).foregroundStyle(.secondary)
-                        } else {
-                            Text("Available").font(.eyebrow).foregroundStyle(.secondary)
-                            RollingText(text: ByteFormat.string(volume?.availableCapacity ?? 0, style: byteStyle), font: .hero(38), rolls: true)
-                            Text("of \(ByteFormat.string(volume?.totalCapacity ?? 0, style: byteStyle))").font(.callout).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(alignment: .center, spacing: 34) {
+                    RingChart(segments: segments, total: total, lineWidth: 26, hovered: $hoveredSegment) { hovered in
+                        VStack(spacing: 4) {
+                            if let hovered {
+                                Text(hovered.label).font(.headline).multilineTextAlignment(.center).lineLimit(2)
+                                Text(hovered.detail).font(.metric(24)).monospacedDigit()
+                                Text((hovered.value / max(total, 1)).formatted(.percent.precision(.fractionLength(1))))
+                                    .font(.caption).foregroundStyle(.secondary)
+                            } else {
+                                Text("Available").font(.eyebrow).foregroundStyle(.secondary)
+                                RollingText(text: ByteFormat.string(volume?.availableCapacity ?? 0, style: byteStyle), font: .hero(34), rolls: true)
+                                Text("of \(ByteFormat.string(volume?.totalCapacity ?? 0, style: byteStyle))").font(.callout).foregroundStyle(.secondary)
+                            }
                         }
+                        .animation(.easeOut(duration: 0.15), value: hovered?.id)
                     }
-                    .animation(.easeOut(duration: 0.15), value: hovered?.id)
-                }
-                .frame(width: 300, height: 300)
+                    .frame(width: 250, height: 250)
 
-                VStack(alignment: .leading, spacing: 16) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Eyebrow(text: "Startup disk")
-                        Text(volume?.name ?? "Macintosh HD").font(.system(size: 24, weight: .bold, design: .rounded))
-                        if let type = volume?.fileSystemType { Text(type).font(.caption).foregroundStyle(.secondary) }
-                    }
-                    HStack(spacing: 28) {
-                        StatBlock(value: ByteFormat.string(volume?.usedCapacity ?? 0, style: byteStyle), label: "Used")
-                        StatBlock(value: ByteFormat.string(volume?.availableCapacity ?? 0, style: byteStyle), label: "Available", tint: Theme.brandTeal)
-                        if let purgeable = volume?.purgeableEstimate, purgeable > 0 {
-                            StatBlock(value: ByteFormat.string(purgeable, style: byteStyle), label: "Purgeable (macOS)")
+                    VStack(alignment: .leading, spacing: 18) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Eyebrow(text: "Startup disk")
+                            Text(volume?.name ?? "Macintosh HD").font(.system(size: 22, weight: .bold, design: .rounded))
                         }
+                        if app.scan.latestSession == nil {
+                            Text("Scan to see what’s inside. PureClean reads only names, sizes and dates — never your files’ contents — and never deletes anything without your review.")
+                                .font(.callout).foregroundStyle(.secondary).lineLimit(8)
+                        }
+                        // A separate view: Smart Clean's analysis re-renders only it.
+                        CleanNowPanel(navigate: navigate)
                     }
-                    if app.scan.latestSession == nil {
-                        Text("Scan to see what’s inside. PureClean reads only names, sizes and dates — never your files’ contents — and never deletes anything without your review.")
-                            .font(.callout).foregroundStyle(.secondary).lineLimit(8)
-                    } else {
-                        legend(segments)
-                        if let unscanned = unscannedBytes { entireDiskPrompt(unscanned) }
-                    }
-                    HStack(spacing: 10) {
-                        Button("How is space measured?") { showingExplanation = true }.buttonStyle(.glow(SidebarItem.overview.hue, prominent: false))
-                        Button("Storage Settings…") { SystemActions.openStorageSettings() }.buttonStyle(.glow(.secondary, prominent: false))
-                    }
+                    Spacer(minLength: 0)
+                }
+                if parts.contains("details") {
+                    DetailsDisclosure("Details", key: OverviewDetails.diskKey) { diskDetails(segments) }
+                }
+            }
+        }
+    }
+
+    /// Used, available and purgeable space, the scanned categories and the way to scan the rest.
+    private func diskDetails(_ segments: [RingSegment]) -> some View {
+        let volume = app.scan.startupVolume
+        return VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .firstTextBaseline, spacing: 28) {
+                StatBlock(value: ByteFormat.string(volume?.usedCapacity ?? 0, style: byteStyle), label: "Used")
+                StatBlock(value: ByteFormat.string(volume?.availableCapacity ?? 0, style: byteStyle), label: "Available", tint: Theme.brandTeal)
+                if let purgeable = volume?.purgeableEstimate, purgeable > 0 {
+                    StatBlock(value: ByteFormat.string(purgeable, style: byteStyle), label: "Purgeable (macOS)")
                 }
                 Spacer(minLength: 0)
+                if let type = volume?.fileSystemType { Text(type).font(.caption).foregroundStyle(.secondary) }
+            }
+            if app.scan.latestSession != nil {
+                legend(segments)
+                if let unscanned = unscannedBytes { entireDiskPrompt(unscanned) }
+            }
+            HStack(spacing: 10) {
+                Button("How is space measured?") { showingExplanation = true }.buttonStyle(.glow(SidebarItem.overview.hue, prominent: false))
+                Button("Storage Settings…") { SystemActions.openStorageSettings() }.buttonStyle(.glow(.secondary, prominent: false))
             }
         }
     }
@@ -177,13 +199,13 @@ struct OverviewView: View {
             }
             HStack(spacing: 8) {
                 Button {
-                    if fullDiskAccess == .denied { askForAccess = true } else { app.scan.start(entireDisk: true) }
+                    if app.privacy.fullDiskAccess == .denied { askForAccess = true } else { app.scan.start(entireDisk: true) }
                 } label: {
                     Label("Scan Entire Disk", systemImage: "dot.radiowaves.left.and.right")
                 }
                 .buttonStyle(.glow(SidebarItem.overview.hue))
                 .disabled(app.store == nil)
-                if fullDiskAccess == .denied {
+                if app.privacy.fullDiskAccess == .denied {
                     Button("Allow Full Disk Access…") { SystemActions.openFullDiskAccessSettings() }
                         .buttonStyle(.glow(.secondary, prominent: false))
                         .help("Without Full Disk Access, protected areas are listed as gaps instead of measured.")
@@ -192,10 +214,7 @@ struct OverviewView: View {
         }
         .padding(12)
         .background(SidebarItem.overview.hue.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .task {
-            let granted = app.access.hasHomeAccess
-            fullDiskAccess = await Task.detached { FullDiskAccess.status(homeGranted: granted) }.value
-        }
+        .task { app.privacy.refreshIfDue() }
         .modifier(EntireDiskAccessCheck(isPresented: $askForAccess) { app.scan.start(entireDisk: true) })
     }
 
@@ -367,7 +386,7 @@ struct OverviewView: View {
                 }
                 HStack {
                     if denied + other + excluded > 0 { Button("Show Gaps") { showingGaps = true }.buttonStyle(.glow(SidebarItem.overview.hue, prominent: false)) }
-                    if denied > 0 { Button("Full Disk Access…") { SystemActions.openFullDiskAccessSettings() }.buttonStyle(.glow(.secondary, prominent: false)) }
+                    if denied > 0, app.privacy.fullDiskAccess != .granted { Button("Full Disk Access…") { SystemActions.openFullDiskAccessSettings() }.buttonStyle(.glow(.secondary, prominent: false)) }
                 }
                 if scannedOnStartupVolume != nil, let used = app.scan.startupVolume?.usedCapacity {
                     Text("\(ByteFormat.string(max(0, used - session.allocatedSize), style: byteStyle)) of used space is outside the scanned locations (macOS, other users, snapshots, protected data). PureClean does not guess its contents.")
@@ -380,106 +399,64 @@ struct OverviewView: View {
     private func coverageRow(_ symbol: String, _ text: String, tint: Color? = nil) -> some View {
         Label { Text(text).font(.callout) } icon: { Image(systemName: symbol).foregroundStyle(tint ?? .secondary) }
     }
-
-    private var changesCard: some View {
-        GlassCard {
-            VStack(alignment: .leading, spacing: 12) {
-                Label("Changes Since Previous Scan", systemImage: "arrow.up.arrow.down").font(.headline)
-                let changes = app.scan.changes
-                let maxDelta = Double(max(changes.map { abs($0.current - $0.previous) }.max() ?? 1, 1))
-                ForEach(changes, id: \.path) { change in
-                    let delta = change.current - change.previous
-                    HStack(spacing: 10) {
-                        Text((change.path as NSString).lastPathComponent).lineLimit(1).frame(width: 180, alignment: .leading)
-                        GeometryReader { geo in
-                            let half = geo.size.width / 2
-                            let width = half * CGFloat(Double(abs(delta)) / maxDelta)
-                            ZStack(alignment: .leading) {
-                                Rectangle().fill(Theme.track).frame(width: 1).offset(x: half)
-                                RoundedRectangle(cornerRadius: 3)
-                                    .fill(delta >= 0 ? Theme.increase : Theme.decrease)
-                                    .frame(width: max(2, width), height: 8)
-                                    .offset(x: delta >= 0 ? half + 1 : half - width - 1)
-                            }
-                            .frame(height: geo.size.height)
-                        }
-                        .frame(height: 12)
-                        Text((delta >= 0 ? "+" : "−") + ByteFormat.string(abs(delta), style: byteStyle))
-                            .monospacedDigit().foregroundStyle(.secondary).frame(width: 90, alignment: .trailing)
-                    }
-                    .font(.callout)
-                }
-                HStack(spacing: 14) {
-                    LegendChip(color: Theme.increase, label: String(localized: "Grew"))
-                    LegendChip(color: Theme.decrease, label: String(localized: "Shrank"))
-                    Spacer()
-                    Text("Top-level folders, last two completed scans").font(.caption).foregroundStyle(.secondary)
-                }
-            }
-        }
-    }
 }
 
 
+/// Where each Overview Details section remembers whether it was left open.
+enum OverviewDetails {
+    static let diskKey = "overviewDiskDetailsOpen"
+    static let scanKey = "overviewScanDetailsOpen"
+}
+
 /// The Overview's main answer: how much can go now, safely, in one review.
-struct FreeUpSpaceCard: View {
+struct CleanNowPanel: View {
     @Environment(AppModel.self) private var app
     @Environment(\.byteStyle) private var byteStyle
     let navigate: (SidebarItem) -> Void
 
-    // MARK: Free up space
-
-    /// The page's main answer: how much can go now, safely, in one review.
     var body: some View {
         let smart = app.smartClean
         let hue = SidebarItem.smartClean.hue
         let selectedBytes = smart.selectedBytes
         let held = smart.candidates.filter { $0.blockedReason != nil }.count
-        return GlassCard(padding: 20, tint: hue) {
-            HStack(spacing: 18) {
-                IconTile(symbol: "sparkles", gradient: .tile(hue), size: 54)
-                    .shadow(color: hue.opacity(0.45), radius: 12, y: 4)
-                VStack(alignment: .leading, spacing: 4) {
-                    Eyebrow(text: "Free up space")
-                    if smart.isAnalyzing {
-                        RoundedRectangle(cornerRadius: 6).fill(Theme.track).frame(width: 220, height: 30).shimmer()
-                        Text("Checking \(smart.catalog?.rules.count ?? 0) reviewed cleanup rules…").font(.callout).foregroundStyle(.secondary)
-                    } else if smart.evaluation == nil {
-                        Text("Find space you can safely reclaim").font(.system(size: 22, weight: .bold, design: .rounded))
-                        Text("Caches, logs and leftovers your apps recreate by themselves.").font(.callout).foregroundStyle(.secondary)
-                    } else if selectedBytes > 0 {
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            RollingText(text: ByteFormat.string(selectedBytes, style: byteStyle), font: .hero(30), rolls: true)
-                            Text("ready to clean").font(.title3.weight(.semibold))
-                        }
-                        Text("\(smart.selectedCandidates.count) caches and logs your apps recreate on their own. Everything goes to the Trash first.")
-                            .font(.callout).foregroundStyle(.secondary).lineLimit(2)
-                        if held > 0 { heldBackLine }
-                    } else {
-                        Text(smart.candidates.isEmpty ? "Nothing to clean right now" : "Nothing selected")
-                            .font(.system(size: 22, weight: .bold, design: .rounded))
-                        Text(smart.candidates.isEmpty ? "No reviewed rule matched anything on this Mac." : "Open Smart Clean to choose what to remove.")
-                            .font(.callout).foregroundStyle(.secondary)
-                    }
+        VStack(alignment: .leading, spacing: 8) {
+            if smart.isAnalyzing {
+                RoundedRectangle(cornerRadius: 6).fill(Theme.track).frame(width: 260, height: 34).shimmer()
+                Text("Checking \(smart.catalog?.rules.count ?? 0) reviewed cleanup rules…").font(.callout).foregroundStyle(.secondary)
+            } else if smart.evaluation == nil {
+                Text("Find space you can safely reclaim").font(.system(size: 24, weight: .bold, design: .rounded))
+                Text("Caches, logs and leftovers your apps recreate by themselves.").font(.callout).foregroundStyle(.secondary)
+                Button { Task { await smart.analyze() } } label: { Label("Analyze", systemImage: "sparkles") }
+                    .buttonStyle(.glow(hue))
+                    .controlSize(.large)
+                    .disabled(smart.catalog == nil)
+                    .padding(.top, 6)
+            } else if selectedBytes > 0 {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    RollingText(text: ByteFormat.string(selectedBytes, style: byteStyle), font: .hero(34), rolls: true)
+                    Text("ready to clean").font(.title3.weight(.semibold))
                 }
-                Spacer(minLength: 12)
-                VStack(alignment: .trailing, spacing: 8) {
-                    if smart.evaluation != nil, selectedBytes > 0 {
-                        Button { app.cleanup.present(smart.makePlan()) } label: {
-                            Label("Review & Clean", systemImage: "sparkles")
-                        }
-                        .buttonStyle(.glow(hue))
-                        .controlSize(.large)
-                        .disabled(app.cleanup.isRunning)
-                        .help("Shows every item before anything moves to the Trash")
-                    } else if smart.evaluation == nil {
-                        Button { Task { await smart.analyze() } } label: { Label("Analyze", systemImage: "sparkles") }
-                            .buttonStyle(.glow(hue))
-                            .controlSize(.large)
-                            .disabled(smart.isAnalyzing || smart.catalog == nil)
+                Text("\(smart.selectedCandidates.count) caches and logs your apps recreate on their own. Everything goes to the Trash first.")
+                    .font(.callout).foregroundStyle(.secondary).lineLimit(2)
+                if held > 0 { heldBackLine }
+                HStack(spacing: 14) {
+                    Button { app.cleanup.present(smart.makePlan()) } label: {
+                        Label("Review & Clean", systemImage: "sparkles")
                     }
+                    .buttonStyle(.glow(hue))
+                    .controlSize(.large)
+                    .disabled(app.cleanup.isRunning)
+                    .help("Shows every item before anything moves to the Trash")
                     Button("See what’s included") { navigate(.smartClean) }.buttonStyle(.link)
-                        .disabled(smart.evaluation == nil)
+                }
+                .padding(.top, 6)
+            } else {
+                Text(smart.candidates.isEmpty ? "Nothing to clean right now" : "Nothing selected")
+                    .font(.system(size: 24, weight: .bold, design: .rounded))
+                Text(smart.candidates.isEmpty ? "No reviewed rule matched anything on this Mac." : "Open Smart Clean to choose what to remove.")
+                    .font(.callout).foregroundStyle(.secondary)
+                if !smart.candidates.isEmpty {
+                    Button("See what’s included") { navigate(.smartClean) }.buttonStyle(.link)
                 }
             }
         }
@@ -506,16 +483,13 @@ struct FreeUpSpaceCard: View {
             }
         }
     }
-
 }
 
-/// Further ways to free space, each one click from its page.
-struct OpportunityRow: View {
+/// Further ways to free space that need a closer look, each one click from its page.
+struct MoreToReviewCard: View {
     @Environment(AppModel.self) private var app
     @Environment(\.byteStyle) private var byteStyle
     let navigate: (SidebarItem) -> Void
-
-    // MARK: Opportunities
 
     var body: some View {
         let smart = app.smartClean
@@ -524,79 +498,90 @@ struct OpportunityRow: View {
         let unused = apps.apps.filter { !$0.isProtected && (apps.lastUsed[$0.path].map { $0 < threeMonthsAgo } ?? false) }
         let unusedBytes = unused.compactMap { apps.totalSize(of: $0) }.reduce(0, +)
         let old = app.scan.oldLargeFiles
-        return HStack(spacing: 14) {
-            OpportunityTile(
-                symbol: "eye", color: Theme.warning, title: "Needs your review",
-                value: smart.evaluation.map { _ in ByteFormat.string(smart.reviewRequired.reduce(0) { $0 + $1.allocatedSize }, style: byteStyle) },
-                detail: smart.evaluation.map { _ in String(localized: "\(smart.reviewRequired.count) logs, installers, build data") } ?? String(localized: "Logs, installers, build data"),
-                isWorking: smart.isAnalyzing, actionTitle: "Review") { navigate(.smartClean) }
-            OpportunityTile(
-                symbol: "square.stack.3d.up.fill", color: SidebarItem.applications.hue, title: "Apps you don’t use",
-                value: apps.loadedAt.map { _ in ByteFormat.string(unusedBytes, style: byteStyle) },
-                detail: apps.loadedAt.map { _ in String(localized: "\(unused.count) not opened in 3 months") } ?? String(localized: "Sized with their data"),
-                isWorking: apps.isLoading, actionTitle: "Review") {
-                apps.filter = .unused
-                apps.sortOrder = .size
-                navigate(.applications)
-            }
-            OpportunityTile(
-                symbol: "puzzlepiece.extension.fill", color: SidebarItem.orphans.hue, title: "Leftovers of removed apps",
-                value: apps.orphansFoundAt.map { _ in ByteFormat.string(apps.orphans.reduce(0) { $0 + ($1.allocatedSize ?? 0) }, style: byteStyle) },
-                detail: apps.orphansFoundAt.map { _ in String(localized: "\(apps.orphans.count) items with evidence") } ?? String(localized: "Evidence-based detection"),
-                isWorking: apps.isFindingOrphans, actionTitle: "Review") { navigate(.orphans) }
-            OpportunityTile(
-                symbol: "clock.arrow.circlepath", color: SidebarItem.explorer.hue, title: "Large, untouched files",
-                value: app.scan.latestSession.map { _ in ByteFormat.string(old.reduce(0) { $0 + $1.allocatedSize }, style: byteStyle) },
-                detail: app.scan.latestSession.map { _ in String(localized: "\(old.count) files ≥ 100 MB, unchanged for a year") } ?? String(localized: "Needs a scan"),
-                isWorking: app.scan.isBusy, actionTitle: app.scan.latestSession == nil ? "Scan" : "Review") {
-                if app.scan.latestSession == nil {
-                    app.scan.start()
-                } else {
-                    app.explorer.mode = .oldFiles
-                    navigate(.explorer)
+        GlassCard(padding: 18) {
+            VStack(alignment: .leading, spacing: 10) {
+                Label("More to review", systemImage: "eye").font(.headline)
+                Grid(horizontalSpacing: 20, verticalSpacing: 2) {
+                    GridRow {
+                        ReviewLink(
+                            symbol: "eye", color: Theme.warning, title: "Needs your review",
+                            value: smart.evaluation.map { _ in ByteFormat.string(smart.reviewRequired.reduce(0) { $0 + $1.allocatedSize }, style: byteStyle) },
+                            detail: smart.evaluation.map { _ in String(localized: "\(smart.reviewRequired.count) logs, installers, build data") } ?? String(localized: "Logs, installers, build data"),
+                            isWorking: smart.isAnalyzing) { navigate(.smartClean) }
+                        ReviewLink(
+                            symbol: "square.stack.3d.up.fill", color: SidebarItem.applications.hue, title: "Apps you don’t use",
+                            value: apps.loadedAt.map { _ in ByteFormat.string(unusedBytes, style: byteStyle) },
+                            detail: apps.loadedAt.map { _ in String(localized: "\(unused.count) not opened in 3 months") } ?? String(localized: "Sized with their data"),
+                            isWorking: apps.isLoading) {
+                            apps.filter = .unused
+                            apps.sortOrder = .size
+                            navigate(.applications)
+                        }
+                    }
+                    GridRow {
+                        ReviewLink(
+                            symbol: "puzzlepiece.extension.fill", color: SidebarItem.orphans.hue, title: "Leftovers of removed apps",
+                            value: apps.orphansFoundAt.map { _ in ByteFormat.string(apps.orphans.reduce(0) { $0 + ($1.allocatedSize ?? 0) }, style: byteStyle) },
+                            detail: apps.orphansFoundAt.map { _ in String(localized: "\(apps.orphans.count) items with evidence") } ?? String(localized: "Evidence-based detection"),
+                            isWorking: apps.isFindingOrphans) { navigate(.orphans) }
+                        ReviewLink(
+                            symbol: "clock.arrow.circlepath", color: SidebarItem.explorer.hue, title: "Large, untouched files",
+                            value: app.scan.latestSession.map { _ in ByteFormat.string(old.reduce(0) { $0 + $1.allocatedSize }, style: byteStyle) },
+                            detail: app.scan.latestSession.map { _ in String(localized: "\(old.count) files ≥ 100 MB, unchanged for a year") } ?? String(localized: "Needs a scan"),
+                            isWorking: app.scan.isBusy) {
+                            if app.scan.latestSession == nil {
+                                app.scan.start()
+                            } else {
+                                app.explorer.mode = .oldFiles
+                                navigate(.explorer)
+                            }
+                        }
+                    }
                 }
             }
         }
     }
-
 }
 
-/// A tile summarizing one cleanup opportunity.
-struct OpportunityTile: View {
+/// One line of "More to review": what it is, how much, and a click to its page.
+struct ReviewLink: View {
     let symbol: String
     let color: Color
     let title: LocalizedStringKey
     let value: String?
     let detail: String
     let isWorking: Bool
-    let actionTitle: LocalizedStringKey
     let action: () -> Void
+    @State private var hovered = false
 
     var body: some View {
-        GlassCard(padding: 16, tint: color) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    IconTile(symbol: symbol, gradient: .tile(color), size: 32)
-                        .shadow(color: color.opacity(0.4), radius: 8, y: 3)
-                    Spacer()
-                    Button(action: action) { Text(actionTitle) }
-                        .buttonStyle(.glow(color, prominent: value != nil))
-                        .disabled(isWorking)
+        Button(action: action) {
+            HStack(spacing: 12) {
+                IconTile(symbol: symbol, gradient: .tile(color), size: 30)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title).font(.callout.weight(.semibold)).lineLimit(1)
+                    Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
-                Text(title).font(.subheadline.weight(.semibold))
+                Spacer(minLength: 8)
                 Group {
                     if isWorking {
-                        RoundedRectangle(cornerRadius: 6).fill(Theme.track).frame(width: 120, height: 26).shimmer()
+                        RoundedRectangle(cornerRadius: 5).fill(Theme.track).frame(width: 70, height: 18).shimmer()
                     } else if let value {
-                        RollingText(text: value, font: .metric(26))
+                        RollingText(text: value, font: .metric(18))
                     } else {
-                        Text("—").font(.metric(26)).foregroundStyle(.tertiary)
+                        Text("—").font(.metric(18)).foregroundStyle(.tertiary)
                     }
                 }
-                Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
             }
+            .padding(.horizontal, 10).padding(.vertical, 8)
+            .background(hovered ? color.opacity(0.12) : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
-        .accessibilityElement(children: .contain)
+        .buttonStyle(.plain)
+        .disabled(isWorking)
+        .onHover { hovered = $0 }
+        .accessibilityElement(children: .combine)
     }
 }
 

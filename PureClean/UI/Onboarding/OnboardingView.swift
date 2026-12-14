@@ -33,12 +33,18 @@ struct OnboardingView: View {
                     feature("network.slash", Theme.series[1], "Private by design",
                             "Fully offline: no account, no analytics, and file names or app lists never leave your Mac.").entrance(0.34)
                 }
-                Text("When you scan, macOS may ask whether PureClean can access Desktop, Documents, Downloads or data from other apps. You can decline; those folders are then skipped. Full Disk Access is optional.")
-                    .font(.callout).foregroundStyle(.secondary).lineLimit(8)
-                    .entrance(0.4)
+                // In the App Sandbox the setup screen behind this sheet asks for access and Full Disk
+                // Access; builds outside the sandbox explain macOS's own questions here.
+                if !app.access.isRequired {
+                    Text("When you scan, macOS may ask whether PureClean can access Desktop, Documents, Downloads or data from other apps. You can decline; those folders are then skipped. Full Disk Access is optional.")
+                        .font(.callout).foregroundStyle(.secondary).lineLimit(8)
+                        .entrance(0.4)
+                }
                 HStack {
-                    Button("Open Full Disk Access Settings…") { SystemActions.openFullDiskAccessSettings() }
-                        .buttonStyle(.glow(.secondary, prominent: false))
+                    if !app.access.isRequired {
+                        Button("Open Full Disk Access Settings…") { SystemActions.openFullDiskAccessSettings() }
+                            .buttonStyle(.glow(.secondary, prominent: false))
+                    }
                     Spacer()
                     Button {
                         app.settings.hasCompletedOnboarding = true

@@ -27,6 +27,31 @@ struct DuplicateTests {
         #expect(group.potentialSavings == 2 * (group.files.map(\.allocatedSize).min() ?? 0))
     }
 
+    @Test func parallelHashingFindsTheSameGroups() throws {
+        let f = try Fixture()
+        for i in 0..<12 {
+            let content = Data((0..<(20_000 + i * 1_000)).map { UInt8(truncatingIfNeeded: $0 &* (i + 7)) })
+            for copy in 0..<(2 + i % 3) { try f.file("set\(i)/copy\(copy).bin", data: content) }
+            var nearMiss = content
+            nearMiss[content.count / 2] ^= 0xFF   // same size and samples, different middle
+            try f.file("set\(i)/near.bin", data: nearMiss)
+        }
+        func summary(_ width: Int) -> [String] {
+            DuplicateFinder(minimumSize: 1_000, sampleSize: 512, chunkSize: 4_096, hashConcurrency: width)
+                .find(roots: [f.path]).groups.map { "\($0.sha256) \($0.files.map(\.name).joined(separator: ","))" }
+        }
+        let sequential = summary(1)
+        #expect(sequential.count == 12)
+        #expect(summary(3) == sequential)
+        #expect(summary(8) == sequential)
+    }
+
+    @Test func parallelMapKeepsOrderAndCoversEveryIndex() {
+        let results = DuplicateFinder.parallelMap(count: 1_000, width: 3) { $0 * 2 }
+        #expect(results.compactMap { $0 } == (0..<1_000).map { $0 * 2 })
+        #expect(DuplicateFinder.parallelMap(count: 0, width: 3) { $0 }.isEmpty)
+    }
+
     @Test func hardLinksAreNotDuplicates() throws {
         let f = try Fixture()
         try f.file("orig.bin", size: 50_000, byte: 7)

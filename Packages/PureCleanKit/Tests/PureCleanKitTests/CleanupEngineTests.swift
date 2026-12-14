@@ -159,7 +159,10 @@ struct CleanupEngineTests {
     @Test func concurrentOperationsAreRejected() async throws {
         let e = try env()
         for i in 0..<3 { try e.home.file("Library/Caches/com.example.d\(i)/blob", size: 100) }
-        let plan = CleanupPlanner.plan(mode: .smartClean, title: "t", selected: try (0..<3).map { try ruleCandidate(e, "Library/Caches/com.example.d\($0)") })
+        // Items of an app, so the executor asks which apps are running (where the gate holds it).
+        let plan = CleanupPlanner.plan(mode: .smartClean, title: "t", selected: try (0..<3).map {
+            try ruleCandidate(e, "Library/Caches/com.example.d\($0)", bundleID: "com.example.d\($0)")
+        })
         let gate = GatedRunningApps()
         let executor = CleanupExecutor(store: e.store, remover: FolderTrashRemover(trashDirectory: e.trash), policy: e.policy, running: gate)
         async let first = executor.execute(plan)
@@ -170,6 +173,33 @@ struct CleanupEngineTests {
         let result = try await first
         #expect(result.movedCount == 3)
         #expect(await !executor.isBusy)
+    }
+
+    @Test func runningAppsAreAskedOnlyWhenNeededAndAtMostOncePerWindow() async throws {
+        let e = try env()
+        let clock = TestClock()
+        // "com.example.late" starts 3 seconds into the run.
+        let apps = CountingRunningApps(clock: clock, startsAt: ["com.example.late": 3])
+        for i in 0..<9 { try e.home.file("Library/Caches/com.example.d\(i)/blob", size: 100) }
+        try e.home.file("Library/Caches/com.example.late/blob", size: 100)
+        try e.home.file("Library/Caches/pip/x", size: 100)
+        var items = try (0..<9).map { try ruleCandidate(e, "Library/Caches/com.example.d\($0)", bundleID: "com.example.d\($0)") }
+        items.append(try ruleCandidate(e, "Library/Caches/com.example.late", bundleID: "com.example.late"))
+        let executor = CleanupExecutor(store: e.store, remover: FolderTrashRemover(trashDirectory: e.trash), policy: e.policy,
+                                       running: apps, now: { clock.now })
+
+        // Item n is checked at n × 0.5 s: the running apps are asked at 0, 2 and 4 s only.
+        let plan = CleanupPlanner.plan(mode: .smartClean, title: "t", selected: items)
+        let result = try await executor.execute(plan, progress: { index, _ in clock.set(Double(index) * 0.5) })
+        #expect(await apps.queries == 3)
+        #expect(result.movedCount == 9)
+        let late = try #require(result.outcomes.first { $0.path.hasSuffix("com.example.late") })
+        #expect(late.status == .skipped)   // started after the run began, still noticed
+
+        // Items no app can be using don't ask at all.
+        let independent = CleanupPlanner.plan(mode: .smartClean, title: "t", selected: [try ruleCandidate(e, "Library/Caches/pip")])
+        _ = try await executor.execute(independent)
+        #expect(await apps.queries == 3)
     }
 
     @Test func blockedItemsAreNeverPlanned() throws {
@@ -204,6 +234,57 @@ struct CleanupEngineTests {
         #expect(items.first?.originalPath == nil)
         #expect(items.first?.trashPath == nil)
         #expect(await e.executor().restore(try #require(items.first)) != .restored)
+    }
+
+    @Test func routineMeansLowRiskWithoutWarning() throws {
+        let e = try env()
+        try e.home.file("Library/Caches/com.example.a/blob", size: 100)
+        var candidate = try ruleCandidate(e, "Library/Caches/com.example.a")
+        #expect(candidate.isRoutine)
+        candidate.warning = "Holds offline files"
+        #expect(!candidate.isRoutine)
+        candidate.warning = nil
+        candidate.risk = .review
+        #expect(!candidate.isRoutine)
+    }
+
+    /// The result's Undo works right after the cleanup even when History keeps no paths, and only
+    /// for items that were really moved.
+    @Test func undoPutsBackEverythingMovedEvenWithoutDetailedHistory() async throws {
+        let e = try env()
+        try e.home.file("Library/Caches/com.example.a/blob", size: 100)
+        try e.home.file("Library/Caches/com.example.b/blob", size: 100)
+        try e.home.file("Library/Caches/com.example.c/blob", size: 100)
+        let a = try ruleCandidate(e, "Library/Caches/com.example.a")
+        let b = try ruleCandidate(e, "Library/Caches/com.example.b")
+        var c = try ruleCandidate(e, "Library/Caches/com.example.c")
+        c.identity.inode += 1   // changed since the review: skipped, so nothing to undo
+        let executor = e.executor()
+        let result = try await executor.execute(CleanupPlanner.plan(mode: .smartClean, title: "t", selected: [a, b, c]), detailedHistory: false)
+        #expect(result.movedCount == 2)
+        #expect(result.outcomes.allSatisfy { $0.recordID != nil })
+        let records = result.undoRecords
+        #expect(records.map(\.originalPath) == [a.path, b.path])
+        #expect(records.allSatisfy { $0.identity != nil && $0.trashPath != nil })
+        for record in records { #expect(await executor.restore(record) == .restored) }
+        #expect(e.home.exists("Library/Caches/com.example.a/blob"))
+        #expect(e.home.exists("Library/Caches/com.example.b/blob"))
+        let history = try await e.store.items(operationID: try #require(result.operationID))
+        #expect(history.filter { $0.status == .restored }.count == 2)
+    }
+
+    /// Undo refuses an item in the Trash that isn't the one PureClean moved.
+    @Test func undoChecksTheItemInTheTrash() async throws {
+        let e = try env()
+        try e.home.file("Library/Caches/com.example.a/blob", size: 100)
+        let executor = e.executor()
+        let result = try await executor.execute(CleanupPlanner.plan(mode: .smartClean, title: "t", selected: [try ruleCandidate(e, "Library/Caches/com.example.a")]))
+        let record = try #require(result.undoRecords.first)
+        let trashed = try #require(record.trashPath)
+        try FileManager.default.removeItem(atPath: trashed)
+        try FileManager.default.createDirectory(atPath: trashed, withIntermediateDirectories: false)
+        #expect(await executor.restore(record) != .restored)
+        #expect(!e.home.exists("Library/Caches/com.example.a"))
     }
 
     @Test func uninstallModesPreselectDifferently() throws {

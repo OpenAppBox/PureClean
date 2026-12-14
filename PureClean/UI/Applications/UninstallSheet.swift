@@ -64,6 +64,9 @@ struct UninstallSheet: View {
                     .help("Brings these apps to the front so you can quit them (⌘Q).")
                 }
             }
+            if targets.contains(where: { app.privacyProtectedCount($0.associations) > 0 }) {
+                PrivacyProtectedNote()
+            }
             // Casual view: one line per app. Every file stays one click away.
             List {
                 ForEach(targets) { target in

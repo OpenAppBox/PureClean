@@ -40,17 +40,20 @@ AuthKey_*.p8
 # macOS
 .DS_Store
 
-# Local development notes — kept private, never published
-ARCHITECTURE.md
-PLAN.md
-RELEASE.md
-RULES.md
-SAFETY.md
-TESTING.md
-LOCALIZATION_REVIEW.md
-SUBSCRIPTION.md
-blueprint.md
-CLAUDE.md
+# Local development notes — kept private, never published (top folder only:
+# docs/safety.md is public)
+/ARCHITECTURE.md
+/PLAN.md
+/PLAN-1.1.md
+/TRANSLATION-1.1.md
+/RELEASE.md
+/RULES.md
+/SAFETY.md
+/TESTING.md
+/LOCALIZATION_REVIEW.md
+/SUBSCRIPTION.md
+/blueprint.md
+/CLAUDE.md
 .claude/
 
 # Python

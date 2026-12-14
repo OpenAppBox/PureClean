@@ -140,16 +140,28 @@ enum DemoContent {
         var items = await DeveloperStorageInspector(home: home).inspect()
         for i in items.indices {
             if let path = items[i].path, let size = size(path) { items[i].size = summary(size) }
+            let isOllama = items[i].id == "ml.ollama"
             items[i].children = items[i].children.map { child in
                 var child = child
-                if let size = size(child.path) { child.size = summary(size) }
+                if isOllama, let models = items[i].path {
+                    // A model is the sum of the blobs its manifest names.
+                    let manifest = (try? JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: child.path)))) as? [String: Any]
+                    let blobs = ([manifest?["config"]] + (manifest?["layers"] as? [Any] ?? []))
+                        .compactMap { ($0 as? [String: Any])?["digest"] as? String }
+                    let sizes = Set(blobs).compactMap { size(models + "/blobs/" + $0.replacingOccurrences(of: ":", with: "-")) }
+                    if let first = sizes.first {
+                        child.size = summary(DemoSize(bytes: sizes.reduce(0) { $0 + $1.bytes }, files: Int64(sizes.count), date: first.date))
+                    }
+                } else if let size = size(child.path) {
+                    child.size = summary(size)
+                }
                 return child
             }
             .sorted { $0.size.allocatedSize > $1.size.allocatedSize }
         }
-        let nodeModules = await nodeModuleRecords(app)
+        let projectFolders = await projectFolderRecords(app)
         app.developer._demoSet(items: items, simulators: SimulatorSummary(totalDevices: 14, unavailableDevices: 5, runtimes: ["iOS-26-0", "iOS-26-1", "watchOS-26-0"]),
-                               nodeModules: nodeModules)
+                               projectFolders: projectFolders)
 
         // Performance: a believable, healthy-but-busy MacBook Pro.
         let gib: UInt64 = 1 << 30
@@ -244,10 +256,10 @@ enum DemoContent {
         return summary
     }
 
-    private static func nodeModuleRecords(_ app: AppModel) async -> [FileRecord] {
-        guard let store = app.store, let session = try? await store.latestBrowsableSession() else { return [] }
-        return ((try? await store.search(sessionID: session.id, text: "node_modules", limit: 50)) ?? [])
-            .filter { $0.name == "node_modules" && $0.isContainer }
+    private static func projectFolderRecords(_ app: AppModel) async -> [ProjectFolderKind: [FileRecord]] {
+        guard let store = app.store, let session = try? await store.latestBrowsableSession() else { return [:] }
+        let records = (try? await store.directories(sessionID: session.id, named: ProjectFolderKind.allNames, limit: 50)) ?? []
+        return ProjectFolderFinder.classify(records) { _ in true }
     }
 
     /// A macOS-style app icon: a rounded square with a gradient and a white SF Symbol.

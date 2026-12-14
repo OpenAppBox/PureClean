@@ -50,7 +50,7 @@ public struct Preflight: Sendable {
             return .skip(String(localized: "PureClean has no permission to change the folder that contains it.", bundle: .module))
         }
         // 4. Activity: the owning app must not be running.
-        if item.requiresAppClosed || intent == .appBundleRemoval || intent == .appDataRemoval {
+        if Self.needsRunningApps(item) {
             if let id = item.relatedBundleIdentifier?.lowercased(), runningIdentifiers.contains(id) {
                 return .skip(String(localized: "\(item.relatedAppName ?? id) is running. Quit it and try again.", bundle: .module))
             }
@@ -59,5 +59,11 @@ public struct Preflight: Sendable {
             }
         }
         return .proceed
+    }
+
+    /// Whether checking `item` needs the list of running apps (only items an open app could be using).
+    static func needsRunningApps(_ item: CleanupCandidate) -> Bool {
+        let intent = item.source.safetyIntent
+        return item.requiresAppClosed || intent == .appBundleRemoval || intent == .appDataRemoval
     }
 }

@@ -25,18 +25,24 @@ APP="$DERIVED/Build/Products/Debug/PureClean.app"
 echo "==> Build (Debug)"
 xcodebuild -project PureClean.xcodeproj -scheme PureClean -destination 'platform=macOS' -derivedDataPath "$DERIVED" \
   CODE_SIGNING_ALLOWED=NO build -quiet
+# The real path: a running process reports it, so pgrep finds it even when DerivedData is a symlink.
+APP="$(cd "$DERIVED/Build/Products/Debug" && pwd -P)/PureClean.app"
 swiftc -O Scripts/Promo/capture.swift -o "$WORK/capture" 2>/dev/null
 swiftc -O Scripts/Promo/frame.swift -o "$WORK/frame" 2>/dev/null
+# Moves the pointer onto the menu bar, away from the window, so no hover effect shows in a capture.
+printf 'import CoreGraphics\nCGWarpMouseCursorPosition(CGPoint(x: 200, y: 8))\n' > "$WORK/park.swift"
+swiftc -O "$WORK/park.swift" -o "$WORK/park" 2>/dev/null
 
 echo "==> Mock Mac"
 python3 Scripts/Promo/make_demo.py --root "$DEMO"
 
-# name | sidebar section | demo scene | appearance | extra arguments
+# name | sidebar section | demo scene | appearance | extra arguments (01 opens the Overview's Details,
+# 04 lists every item: Settings → General → Show details)
 SCENES=(
-  "01-overview|overview||dark|"
+  "01-overview|overview||dark|-overviewDiskDetailsOpen YES"
   "02-scanning|overview|scanning|dark|"
   "03-smart-clean|smartClean||dark|"
-  "04-review-before-cleaning|smartClean|review|dark|"
+  "04-review-before-cleaning|smartClean|review|dark|-showDetails YES"
   "05-storage-explorer-treemap|explorer||dark|"
   "06-storage-explorer-sunburst|explorer||dark|-PureCleanExplorerMap sunburst"
   "07-applications|applications|apps|dark|"
@@ -68,11 +74,13 @@ for lang in "${LANGS[@]}"; do
     [[ -n "$scene" ]] && args+=(-PureCleanDemoScene "$scene")
     # shellcheck disable=SC2206
     [[ -n "$extra" ]] && args+=($extra)
+    "$WORK/park"
     open -n --env "PURECLEAN_DEMO_ROOT=$DEMO" --env "PURECLEAN_DEMO_HOME=$DEMO/Users/alex" "$APP" --args "${args[@]}"
     sleep 2
-    pid=$(pgrep -n -f "$APP/Contents/MacOS/PureClean")
+    pid=$(pgrep -n -f "$APP/Contents/MacOS/PureClean" || true)
     open "$APP"   # bring the running instance to the front (active window colors)
     sleep 8
+    "$WORK/park"
     # A slow launch may not have its window yet: retry for a few seconds.
     for attempt in 1 2 3 4 5; do
       pid=$(pgrep -n -f "$APP/Contents/MacOS/PureClean" || true)

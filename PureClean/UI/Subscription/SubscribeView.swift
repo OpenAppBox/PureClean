@@ -42,7 +42,7 @@ struct SubscribeView: View {
             guard let product = try? await Product.products(for: [SubscriptionModel.productID]).first else { return }
             price = product.displayPrice
             if let subscription = product.subscription, let offer = subscription.introductoryOffer,
-               offer.paymentMode == .freeTrial, offer.period.unit == .week, offer.period.value == 1 {
+               offer.paymentMode == .freeTrial, Self.isOneWeek(offer.period.unit, offer.period.value) {
                 freeWeek = await subscription.isEligibleForIntroOffer
             }
         }
@@ -58,6 +58,12 @@ struct SubscribeView: View {
             }
             .frame(minWidth: 900, minHeight: 620)
         }
+    }
+
+    /// Whether a free-trial period is one week. App Store Connect's "1 week" can arrive as
+    /// 1 week or as 7 days, so both count.
+    static func isOneWeek(_ unit: Product.SubscriptionPeriod.Unit, _ value: Int) -> Bool {
+        (unit == .week && value == 1) || (unit == .day && value == 7)
     }
 
     private var header: some View {

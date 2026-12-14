@@ -120,6 +120,12 @@ public enum DatabaseSchema {
         """
         ALTER TABLE entry ADD COLUMN lead_category INTEGER;
         """,
+        // v3 — deeper summary rows for "What grew": the size from which a scan recorded folders below
+        // the top level (NULL: scans that recorded only the top level), and per-session lookups
+        """
+        ALTER TABLE scan_session ADD COLUMN summary_min_bytes INTEGER;
+        CREATE INDEX root_summary_session ON root_summary(session_id);
+        """,
     ]
 
     public static var currentVersion: Int { migrations.count }

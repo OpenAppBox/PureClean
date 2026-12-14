@@ -1075,6 +1075,142 @@
         }
       }
     },
+    "Also holds libraries you installed yourself with `mvn install`; those can’t be downloaded again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحتوي أيضاً على المكتبات التي ثبتّها بنفسك عبر `mvn install`؛ ولا يمكن تنزيلها مرة أخرى."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indeholder også biblioteker, du selv har installeret med `mvn install`; de kan ikke downloades igen."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enthält auch Bibliotheken, die du selbst mit `mvn install` installiert hast; diese können nicht erneut heruntergeladen werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También contiene bibliotecas que instalaste por tu cuenta con `mvn install`; no se pueden volver a descargar."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sisältää myös itse komennolla `mvn install` asentamasi kirjastot; niitä ei voi ladata uudelleen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contient aussi les bibliothèques installées vous-même avec `mvn install` ; elles ne peuvent pas être retéléchargées."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसमें वे लाइब्रेरी भी हैं जिन्हें आपने स्वयं `mvn install` से इंस्टॉल किया था; उन्हें फिर से डाउनलोड नहीं किया जा सकता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juga menyimpan pustaka yang Anda instal sendiri dengan `mvn install`; pustaka tersebut tidak dapat diunduh ulang."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contiene anche librerie installate manualmente con `mvn install`; queste non possono essere riscaricate."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "`mvn install` で手動インストールしたライブラリも含まれます。これらは再ダウンロードできません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "`mvn install`로 직접 설치한 라이브러리도 포함되어 있으며, 이는 다시 다운로드할 수 없습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inneholder også biblioteker du har installert selv med `mvn install`; disse kan ikke lastes ned på nytt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bevat ook bibliotheken die je zelf hebt geïnstalleerd met `mvn install`; deze kunnen niet opnieuw worden gedownload."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zawiera też biblioteki zainstalowane samodzielnie poleceniem `mvn install`; nie da się ich pobrać ponownie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Também guarda bibliotecas que você instalou manualmente com `mvn install`; elas não podem ser baixadas novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Также содержит библиотеки, установленные вами командой `mvn install`; их нельзя скачать заново."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Innehåller även bibliotek du själv installerat med `mvn install`; dessa kan inte hämtas igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยังเก็บไลบรารีที่คุณติดตั้งเองด้วย `mvn install` ไว้ด้วย ซึ่งไม่สามารถดาวน์โหลดซ้ำได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "`mvn install` ile kendinizin yüklediği kitaplıkları da barındırır; bunlar yeniden indirilemez."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cũng chứa các thư viện bạn tự cài bằng `mvn install`; những thư viện này không thể tải lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还包含您使用 `mvn install` 自行安装的库；这些库无法重新下载。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "亦包含您使用 `mvn install` 自行安裝的程式庫；這些項目無法重新下載。"
+          }
+        }
+      }
+    },
     "Ambiguous" : {
       "localizations" : {
         "ar" : {
@@ -1343,6 +1479,414 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "封存檔可能是已發佈建置及其除錯符號（讀取當機報告所需）的唯一副本。"
+          }
+        }
+      }
+    },
+    "Android" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android"
+          }
+        }
+      }
+    },
+    "Android Emulators" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "محاكيات Android"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android-emulatorer"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android-Emulatoren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emuladores de Android"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android-emulaattorit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Émulateurs Android"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android एम्युलेटर"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emulator Android"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emulatori Android"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android エミュレータ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 에뮬레이터"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android-emulatorer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android-emulators"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emulatory Androida"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emuladores Android"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эмуляторы Android"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android-emulatorer"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โปรแกรมจำลอง Android"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android Emülatörleri"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trình mô phỏng Android"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 模拟器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 模擬器"
+          }
+        }
+      }
+    },
+    "Android SDK" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android SDK"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android SDK"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android SDK"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SDK de Android"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android SDK"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SDK Android"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android SDK"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android SDK"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android SDK"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android SDK"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android SDK"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android SDK"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android SDK"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android SDK"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android SDK"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android SDK"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android SDK"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android SDK"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android SDK"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android SDK"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android SDK"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android SDK"
           }
         }
       }
@@ -5585,6 +6129,142 @@
         }
       }
     },
+    "Bun cache" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ذاكرة التخزين المؤقت لـ Bun"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bun-cache"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bun-Cache"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caché de Bun"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bun-välimuisti"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache Bun"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bun कैश"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache Bun"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache di Bun"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bun キャッシュ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bun 캐시"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bun-buffer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bun-cache"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pamięć podręczna Bun"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache do Bun"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кэш Bun"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bun-cache"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แคช Bun"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bun önbelleği"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bộ nhớ đệm Bun"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bun 缓存"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bun 快取"
+          }
+        }
+      }
+    },
     "Cache folder named exactly after an installed app's bundle identifier. macOS designates ~/Library/Caches for data apps can recreate." : {
       "comment" : "Cleanup rule app-caches.installed (description), CleanupRules.json",
       "extractionState" : "manual",
@@ -8461,6 +9141,142 @@
         }
       }
     },
+    "Compiled packages. Go rebuilds them when needed." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حزم مترجمة برمجياً. يعيد Go بناءها عند الحاجة."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kompilerede pakker. Go genopbygger dem efter behov."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kompilierte Pakete. Go erstellt sie bei Bedarf neu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paquetes compilados. Go los vuelve a compilar cuando es necesario."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Käännetyt paketit. Go kääntää ne uudelleen tarvittaessa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paquets compilés. Go les recompile si nécessaire."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कंपाइल किए गए पैकेज। ज़रूरत पड़ने पर Go इन्हें फिर से बनाता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paket yang dikompilasi. Go akan membangunnya kembali saat diperlukan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pacchetti compilati. Go li ricompila quando necessario."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コンパイル済みのパッケージ。必要なときに Go が再ビルドします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "컴파일된 패키지입니다. 필요할 때 Go가 다시 빌드합니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kompilerte pakker. Go bygger dem på nytt ved behov."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gecompileerde pakketten. Go bouwt ze opnieuw wanneer nodig."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skompilowane pakiety. Go przebuduje je w razie potrzeby."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pacotes compilados. O Go os recompila quando necessário."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скомпилированные пакеты. Go пересоберёт их при необходимости."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kompilerade paket. Go bygger om dem vid behov."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แพ็กเกจที่คอมไพล์แล้ว Go จะสร้างใหม่เมื่อจำเป็น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derlenmiş paketler. Go gerektiğinde bunları yeniden derler."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các gói đã biên dịch. Go sẽ dựng lại khi cần."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已编译的软件包。Go 会在需要时重新构建。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已編譯的套件。Go 會在需要時重新建置。"
+          }
+        }
+      }
+    },
     "Complete removal" : {
       "localizations" : {
         "ar" : {
@@ -9965,6 +10781,142 @@
         }
       }
     },
+    "Dart & Flutter package cache" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ذاكرة التخزين المؤقت لحزم Dart وFlutter"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dart- og Flutter-pakkecache"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dart- & Flutter-Paketcache"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caché de paquetes de Dart y Flutter"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dart- ja Flutter-pakettimuisti"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache des paquets Dart et Flutter"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dart और Flutter पैकेज कैश"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache paket Dart & Flutter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache dei pacchetti Dart e Flutter"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dart・Flutter パッケージキャッシュ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dart 및 Flutter 패키지 캐시"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dart- og Flutter-pakkebuffer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dart- en Flutter-pakketcache"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pamięć podręczna pakietów Dart i Flutter"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache de pacotes Dart e Flutter"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кэш пакетов Dart и Flutter"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paketcache för Dart och Flutter"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แคชแพ็กเกจ Dart และ Flutter"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dart ve Flutter paket önbelleği"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bộ nhớ đệm gói Dart & Flutter"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dart 与 Flutter 包缓存"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dart 與 Flutter 套件快取"
+          }
+        }
+      }
+    },
     "Debug symbols copied from devices you connected to Xcode." : {
       "comment" : "Cleanup rule dev.xcode.devicesupport (description), CleanupRules.json",
       "extractionState" : "manual",
@@ -10235,6 +11187,142 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "刪除此項會銷毀所有映像檔、容器和卷。請使用 Docker 本身的工具。"
+          }
+        }
+      }
+    },
+    "Deno cache" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ذاكرة التخزين المؤقت لـ Deno"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deno-cache"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deno-Cache"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caché de Deno"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deno-välimuisti"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache Deno"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deno कैश"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache Deno"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache di Deno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deno キャッシュ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deno 캐시"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deno-buffer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deno-cache"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pamięć podręczna Deno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache do Deno"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кэш Deno"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deno-cache"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แคช Deno"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deno önbelleği"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bộ nhớ đệm Deno"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deno 缓存"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deno 快取"
           }
         }
       }
@@ -13391,6 +14479,142 @@
         }
       }
     },
+    "Downloaded Dart and Flutter packages." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حزم Dart وFlutter المنزّلة."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloadede Dart- og Flutter-pakker."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heruntergeladene Dart- und Flutter-Pakete."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paquetes de Dart y Flutter descargados."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ladatut Dart- ja Flutter-paketit."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paquets Dart et Flutter téléchargés."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डाउनलोड किए गए Dart और Flutter पैकेज।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paket Dart dan Flutter yang diunduh."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pacchetti Dart e Flutter scaricati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダウンロード済みの Dart および Flutter パッケージ。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다운로드된 Dart 및 Flutter 패키지입니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nedlastede Dart- og Flutter-pakker."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gedownloade Dart- en Flutter-pakketten."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pobrane pakiety Dart i Flutter."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pacotes Dart e Flutter baixados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загруженные пакеты Dart и Flutter."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hämtade Dart- och Flutter-paket."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แพ็กเกจ Dart และ Flutter ที่ดาวน์โหลดไว้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İndirilen Dart ve Flutter paketleri."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các gói Dart và Flutter đã tải về."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已下载的 Dart 和 Flutter 软件包。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已下載的 Dart 與 Flutter 套件。"
+          }
+        }
+      }
+    },
     "Downloaded Installers" : {
       "localizations" : {
         "ar" : {
@@ -13523,6 +14747,142 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已下載的安裝程式"
+          }
+        }
+      }
+    },
+    "Downloaded Java libraries and plugins." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مكتبات وإضافات Java المنزّلة."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloadede Java-biblioteker og plugins."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heruntergeladene Java-Bibliotheken und Plugins."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliotecas y complementos de Java descargados."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ladatut Java-kirjastot ja -liitännäiset."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliothèques et extensions Java téléchargées."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डाउनलोड की गई Java लाइब्रेरी और प्लगइन्स।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pustaka dan plugin Java yang diunduh."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Librerie e plugin Java scaricati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダウンロード済みの Java ライブラリとプラグイン。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다운로드된 Java 라이브러리 및 플러그인입니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nedlastede Java-biblioteker og programtillegg."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gedownloade Java-bibliotheken en plug-ins."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pobrane biblioteki i wtyczki Java."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliotecas e plugins Java baixados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загруженные библиотеки и плагины Java."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hämtade Java-bibliotek och insticksmoduler."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไลบรารีและปลั๊กอิน Java ที่ดาวน์โหลดไว้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İndirilen Java kitaplıkları ve eklentileri."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các thư viện và trình cắm Java đã tải về."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已下载的 Java 库和插件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已下載的 Java 程式庫與外掛程式。"
           }
         }
       }
@@ -14347,6 +15707,278 @@
         }
       }
     },
+    "Downloaded module sources shared by all Go projects. Go makes these files read-only, so only the whole folder can be removed." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مصادر الوحدات المنزّلة المشتركة بين جميع مشاريع Go. يجعل Go هذه الملفات للقراءة فقط، لذا لا يمكن إزالة إلا المجلد بالكامل."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloadede modulkilder delt af alle Go-projekter. Go gør disse filer skrivebeskyttede, så kun hele mappen kan fjernes."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heruntergeladene Modulquellen, die von allen Go-Projekten geteilt werden. Go legt diese Dateien schreibgeschützt an, daher kann nur der gesamte Ordner entfernt werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuentes de módulos descargadas que comparten todos los proyectos de Go. Go crea estos archivos como de solo lectura, por lo que solo se puede eliminar la carpeta completa."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaikkien Go-projektien jakamat ladatut moduulilähteet. Go tekee näistä tiedostoista vain luku -muotoisia, joten vain koko kansio voidaan poistaa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sources de modules téléchargées partagées par tous les projets Go. Go met ces fichiers en lecture seule ; seul le dossier entier peut donc être supprimé."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सभी Go प्रोजेक्ट्स द्वारा साझा किए गए डाउनलोड किए गए मॉड्यूल स्रोत। Go इन फ़ाइलों को केवल-पढ़ने योग्य बनाता है, इसलिए केवल पूरा फ़ोल्डर ही हटाया जा सकता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sumber modul yang diunduh dan digunakan bersama oleh semua proyek Go. Go membuat file ini hanya-baca, sehingga hanya seluruh folder yang dapat dihapus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorgenti dei moduli scaricati condivisi da tutti i progetti Go. Go rende questi file di sola lettura, quindi è possibile rimuovere solo l’intera cartella."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての Go プロジェクトで共有される、ダウンロード済みのモジュールソース。Go がこれらのファイルを読み取り専用にするため、フォルダ全体のみ削除できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 Go 프로젝트가 공유하는 다운로드된 모듈 소스입니다. Go가 이 파일들을 읽기 전용으로 만들기 때문에 전체 폴더만 제거할 수 있습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nedlastede modulkilder som deles av alle Go-prosjekter. Go gjør disse filene skrivebeskyttet, så bare hele mappen kan fjernes."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gedownloade modulebronnen die door alle Go-projecten worden gedeeld. Go maakt deze bestanden alleen-lezen, dus alleen de hele map kan worden verwijderd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pobrane źródła modułów współdzielone przez wszystkie projekty Go. Go ustawia te pliki tylko do odczytu, więc można usunąć wyłącznie cały folder."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Códigos-fonte de módulos baixados e compartilhados por todos os projetos Go. O Go define esses arquivos como somente leitura, então apenas a pasta inteira pode ser removida."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загруженные исходники модулей, общие для всех проектов Go. Go делает эти файлы доступными только для чтения, поэтому удалить можно только всю папку целиком."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hämtade modulkällor som delas av alla Go-projekt. Go gör dessa filer skrivskyddade, så bara hela mappen kan tas bort."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ซอร์สโค้ดโมดูลที่ดาวน์โหลดไว้ซึ่งใช้ร่วมกันทุกโปรเจกต์ Go โดย Go ตั้งไฟล์เหล่านี้เป็นแบบอ่านอย่างเดียว จึงลบได้เฉพาะทั้งโฟลเดอร์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm Go projelerinin paylaştığı indirilen modül kaynakları. Go bu dosyaları salt okunur yaptığından yalnızca klasörün tamamı kaldırılabilir."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mã nguồn mô-đun đã tải về dùng chung cho mọi dự án Go. Go đặt các tệp này ở chế độ chỉ đọc nên chỉ có thể xóa toàn bộ thư mục."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有 Go 项目共享的已下载模块源码。Go 会将这些文件设为只读，因此只能移除整个文件夹。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有 Go 專案共用的已下載模組原始碼。Go 會將這些檔案設為唯讀，因此只能移除整個檔案夾。"
+          }
+        }
+      }
+    },
+    "Downloaded modules and compiled code." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الوحدات المنزّلة والشفرة المترجمة برمجياً."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloadede moduler og kompileret kode."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heruntergeladene Module und kompilierter Code."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Módulos descargados y código compilado."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ladatut moduulit ja käännetty koodi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modules téléchargés et code compilé."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डाउनलोड किए गए मॉड्यूल और कंपाइल किया गया कोड।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modul yang diunduh dan kode yang dikompilasi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moduli scaricati e codice compilato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダウンロード済みのモジュールとコンパイル済みコード。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다운로드된 모듈 및 컴파일된 코드입니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nedlastede moduler og kompilert kode."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gedownloade modules en gecompileerde code."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pobrane moduły i skompilowany kod."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Módulos baixados e código compilado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загруженные модули и скомпилированный код."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hämtade moduler och kompilerad kod."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โมดูลที่ดาวน์โหลดไว้และโค้ดที่คอมไพล์แล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İndirilen modüller ve derlenmiş kodlar."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các mô-đun đã tải về và mã đã biên dịch."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已下载的模块和已编译代码。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已下載的模組與已編譯程式碼。"
+          }
+        }
+      }
+    },
     "Downloaded packages." : {
       "localizations" : {
         "ar" : {
@@ -14889,6 +16521,142 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每個工具會在下次執行時重新下載或重建所需內容；第一次建置可能較慢。"
+          }
+        }
+      }
+    },
+    "Each virtual device’s disk images, installed apps and data." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صور القرص والتطبيقات المثبتة والبيانات لكل جهاز افتراضي."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hver virtuel enheds diskbilleder, installerede apps og data."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disk-Images, installierte Apps und Daten jedes virtuellen Geräts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imágenes de disco, apps instaladas y datos de cada dispositivo virtual."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunkin virtuaalilaitteen levykuvat, asennetut sovellukset ja tiedot."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Images disque, apps installées et données de chaque appareil virtuel."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रत्येक वर्चुअल डिवाइस की डिस्क इमेज, इंस्टॉल किए गए ऐप्स और डेटा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image disk, aplikasi terinstal, dan data setiap perangkat virtual."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Immagini disco, app installate e dati di ciascun dispositivo virtuale."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各仮想デバイスのディスクイメージ、インストール済みアプリ、およびデータ。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "각 가상 기기의 디스크 이미지, 설치된 앱 및 데이터."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hver virtuell enhets diskbilder, installerte apper og data."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schijfkopieën, geïnstalleerde apps en gegevens van elk virtueel apparaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obrazy dysków, zainstalowane aplikacje i dane każdego urządzenia wirtualnego."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imagens de disco, aplicativos instalados e dados de cada dispositivo virtual."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Образы дисков, установленные приложения и данные каждого виртуального устройства."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varje virtuell enhets skivavbilder, installerade appar och data."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ดิสก์อิมเมจ แอปที่ติดตั้ง และข้อมูลของอุปกรณ์จำลองแต่ละเครื่อง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her sanal aygıtın disk görüntüleri, yüklü uygulamaları ve verileri."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ảnh đĩa, ứng dụng đã cài đặt và dữ liệu của từng thiết bị ảo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个虚拟设备的磁盘映像、已安装应用及数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每個虛擬裝置的磁碟映像檔、已安裝應用程式與資料。"
           }
         }
       }
@@ -17091,6 +18859,278 @@
         }
       }
     },
+    "Go build cache" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ذاكرة التخزين المؤقت لبناء Go"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go-buildcache"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go-Build-Cache"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caché de compilación de Go"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go-käännösvälimuisti"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache de build Go"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go बिल्ड कैश"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache build Go"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache di build Go"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go ビルドキャッシュ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go 빌드 캐시"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go-byggebuffer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go-buildcache"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pamięć podręczna kompilacji Go"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache de compilação Go"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кэш сборки Go"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go-byggcache"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แคชบิลด์ Go"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go derleme önbelleği"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bộ nhớ đệm dựng Go"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go 构建缓存"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go 建置快取"
+          }
+        }
+      }
+    },
+    "Go module cache" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ذاكرة التخزين المؤقت لوحدات Go"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go-modulcache"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go-Modulcache"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caché de módulos de Go"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go-moduulivälimuisti"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache des modules Go"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go मॉड्यूल कैश"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache modul Go"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache dei moduli Go"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go モジュールキャッシュ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go 모듈 캐시"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go-modulbuffer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go-modulecache"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pamięć podręczna modułów Go"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache de módulos Go"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кэш модулей Go"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go-modulcache"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แคชโมดูล Go"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go modül önbelleği"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bộ nhớ đệm mô-đun Go"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go 模块缓存"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go 模組快取"
+          }
+        }
+      }
+    },
     "Google Chrome cache" : {
       "comment" : "Cleanup rule browser.chrome.cache (title), CleanupRules.json",
       "extractionState" : "manual",
@@ -19147,6 +21187,142 @@
         }
       }
     },
+    "IDEs" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بيئات التطوير (IDEs)"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IDE'er"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IDEs"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IDE"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IDE-ohjelmat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IDE"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IDEs"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IDE"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IDE"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IDE"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IDE"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IDE-er"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IDE's"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Środowiska IDE"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IDEs"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IDE"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IDE:er"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IDE"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IDE’ler"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IDE"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IDE"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IDE"
+          }
+        }
+      }
+    },
     "Identical content (SHA-256) to %lld other file(s), e.g. %@" : {
       "localizations" : {
         "ar" : {
@@ -19562,6 +21738,142 @@
         }
       }
     },
+    "Indexes and caches, one folder per IDE version. Folders of versions you no longer use can go; an IDE you still use rebuilds its indexes." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الفهارس وذاكرات التخزين المؤقت، مجلد واحد لكل إصدار من بيئة التطوير. يمكن حذف مجلدات الإصدارات التي لم تعد تستخدمها؛ أما البيئة التي لا تزال تستخدمها فستعيد بناء فهارسها."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indekser og cacher, én mappe pr. IDE-version. Mapper til versioner, du ikke længere bruger, kan slettes; et IDE, du stadig bruger, genopbygger sine indekser."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indizes und Caches, ein Ordner pro IDE-Version. Ordner nicht mehr genutzter Versionen können weg; eine noch genutzte IDE baut ihre Indizes neu auf."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Índices y cachés, una carpeta por cada versión del IDE. Las carpetas de versiones que ya no usas se pueden eliminar; un IDE que sigas usando reconstruirá sus índices."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indeksit ja välimuistit, yksi kansio IDE-versiota kohti. Käyttämättömien versioiden kansiot voi poistaa; edelleen käyttämäsi IDE rakentaa indeksinsä uudelleen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Index et caches, un dossier par version d’IDE. Les dossiers des versions inutilisées peuvent être supprimés ; un IDE encore utilisé reconstruit ses index."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इंडेक्स और कैश, प्रति IDE संस्करण एक फ़ोल्डर। जिन संस्करणों का आप अब उपयोग नहीं करते उनके फ़ोल्डर हटाए जा सकते हैं; जो IDE आप अभी भी उपयोग करते हैं वह अपने इंडेक्स फिर से बना लेता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indeks dan cache, satu folder per versi IDE. Folder dari versi yang tidak lagi Anda gunakan dapat dihapus; IDE yang masih digunakan akan membangun ulang indeksnya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indici e cache, una cartella per versione dell’IDE. Le cartelle delle versioni che non usi più possono essere eliminate; gli IDE ancora in uso ricreano i propri indici."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インデックスとキャッシュ（IDE バージョンごとに1フォルダ）。使わなくなったバージョンのフォルダは削除できます。現在使用中の IDE はインデックスを再構築します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IDE 버전별 인덱스와 캐시 폴더입니다. 더 이상 사용하지 않는 버전의 폴더는 삭제해도 되며, 사용 중인 IDE는 인덱스를 다시 생성합니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indekser og buffere, én mappe per IDE-versjon. Mapper for versjoner du ikke lenger bruker kan fjernes; en IDE du fortsatt bruker bygger indeksene på nytt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indexen en caches, één map per IDE-versie. Mappen van versies die je niet meer gebruikt kunnen weg; een IDE die je nog gebruikt bouwt zijn indexen opnieuw op."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indeksy i pamięci podręczne, po jednym folderze na wersję IDE. Foldery nieużywanych wersji można usunąć; używane IDE odbuduje indeksy."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Índices e caches, uma pasta por versão do IDE. Pastas de versões que você não usa mais podem ser removidas; o IDE que você ainda usa recria seus índices."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Индексы и кэши, по одной папке на версию IDE. Папки неиспользуемых версий можно удалить; используемая IDE пересоздаст индексы."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Index och cacher, en mapp per IDE-version. Mappar för versioner du inte längre använder kan tas bort; en IDE du fortfarande använder bygger om sina index."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ดัชนีและแคช แยกหนึ่งโฟลเดอร์ต่อเวอร์ชัน IDE โฟลเดอร์ของเวอร์ชันที่ไม่ได้ใช้แล้วสามารถลบได้ ส่วน IDE ที่ยังใช้อยู่จะสร้างดัชนีขึ้นมาใหม่เอง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her IDE sürümü için bir klasör olmak üzere dizinler ve önbellekler. Artık kullanmadığınız sürümlerin klasörleri silinebilir; hâlâ kullandığınız bir IDE dizinlerini yeniden oluşturur."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ mục và bộ nhớ đệm, mỗi phiên bản IDE một thư mục. Có thể xóa thư mục của các phiên bản bạn không còn dùng; IDE bạn vẫn dùng sẽ tạo lại chỉ mục."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "索引与缓存，每个 IDE 版本对应一个文件夹。不再使用的版本文件夹可以删除；仍在使用的 IDE 会重建其索引。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "索引與快取，每個 IDE 版本對應一個檔案夾。不再使用的版本檔案夾可以移除；仍在使用的 IDE 會重建其索引。"
+          }
+        }
+      }
+    },
     "Inspect only. Manage images and volumes in Docker Desktop or with `docker` commands." : {
       "localizations" : {
         "ar" : {
@@ -19694,6 +22006,142 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "僅供檢視。請在 Docker Desktop 中或使用 `docker` 指令管理映像檔和卷。"
+          }
+        }
+      }
+    },
+    "Inspect only. Remove models with Ollama, which keeps the data other models still use." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "للفحص فقط. أزِل النماذج باستخدام Ollama، الذي يحتفظ بالبيانات التي لا تزال النماذج الأخرى تستخدمها."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kun visning. Fjern modeller med Ollama, som beholder de data, andre modeller stadig bruger."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur ansehen. Entferne Modelle mit Ollama, wodurch Daten erhalten bleiben, die andere Modelle noch verwenden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo inspeccionar. Elimina los modelos con Ollama, que conserva los datos que otros modelos siguen usando."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vain tarkastelu. Poista mallit Ollamalla, joka säilyttää muiden mallien edelleen käyttämät tiedot."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consultation seule. Supprimez les modèles avec Ollama, qui conserve les données encore utilisées par d’autres modèles."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सिर्फ़ जाँचें। मॉडल को Ollama से हटाएँ, जो अन्य मॉडलों द्वारा अभी भी उपयोग किए जाने वाले डेटा को सुरक्षित रखता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hanya periksa. Hapus model melalui Ollama, yang akan menyimpan data yang masih digunakan oleh model lain."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo consultazione. Rimuovi i modelli con Ollama, che conserva i dati ancora usati da altri modelli."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表示のみ。他のモデルがまだ使用するデータを保持するため、モデルは Ollama から削除してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보기 전용. 다른 모델이 계속 사용하는 데이터를 유지하려면 Ollama에서 모델을 제거하세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bare visning. Fjern modeller med Ollama, som beholder dataene andre modeller fortsatt bruker."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen bekijken. Verwijder modellen via Ollama, dat de gegevens bewaart die andere modellen nog gebruiken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko podgląd. Usuwaj modele w Ollama, co zachowuje dane wciąż używane przez inne modele."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Somente consulta. Remova modelos pelo Ollama, que mantém os dados ainda usados por outros modelos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только просмотр. Удаляйте модели через Ollama, чтобы сохранить данные, нужные другим моделям."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bara granskning. Ta bort modeller med Ollama, som behåller data som andra modeller fortfarande använder."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตรวจดูอย่างเดียว ให้ลบโมเดลผ่าน Ollama ซึ่งจะเก็บข้อมูลที่โมเดลอื่นยังใช้อยู่ไว้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca inceleme. Modelleri, diğer modellerin hâlâ kullandığı verileri koruyan Ollama ile kaldırın."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ kiểm tra. Hãy gỡ mô hình bằng Ollama để giữ lại dữ liệu mà các mô hình khác vẫn đang dùng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅供查看。请使用 Ollama 移除模型，以保留其他模型仍在使用的数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅供檢視。請使用 Ollama 移除模型，以保留其他模型仍在使用的資料。"
           }
         }
       }
@@ -21330,6 +23778,278 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "其程式 %@ 已不存在"
+          }
+        }
+      }
+    },
+    "JetBrains IDE caches" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ذاكرة التخزين المؤقت لبيئات JetBrains"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JetBrains IDE-cacher"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JetBrains-IDE-Caches"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cachés de IDE de JetBrains"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JetBrains IDE -välimuistit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caches des IDE JetBrains"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JetBrains IDE कैश"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache IDE JetBrains"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache degli IDE JetBrains"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JetBrains IDE キャッシュ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JetBrains IDE 캐시"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JetBrains IDE-buffere"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JetBrains IDE-caches"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pamięć podręczna środowisk JetBrains IDE"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caches de IDEs JetBrains"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кэш IDE JetBrains"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cacher för JetBrains IDE"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แคช JetBrains IDE"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JetBrains IDE önbellekleri"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bộ nhớ đệm JetBrains IDE"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JetBrains IDE 缓存"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JetBrains IDE 快取"
+          }
+        }
+      }
+    },
+    "LM Studio models" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نماذج LM Studio"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LM Studio-modeller"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LM-Studio-Modelle"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelos de LM Studio"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LM Studio -mallit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèles LM Studio"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LM Studio मॉडल"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model LM Studio"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelli LM Studio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LM Studio モデル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LM Studio 모델"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LM Studio-modeller"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LM Studio-modellen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modele LM Studio"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelos do LM Studio"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модели LM Studio"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LM Studio-modeller"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โมเดล LM Studio"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LM Studio modelleri"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mô hình LM Studio"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LM Studio 模型"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LM Studio 模型"
           }
         }
       }
@@ -22990,6 +25710,278 @@
         }
       }
     },
+    "Managed by Android Studio. Delete emulators in its Device Manager: each one is a folder plus a settings file, and removing only the folder breaks it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُدار عبر Android Studio. احذف المحاكيات من Device Manager الخاص به: كل محاكٍ عبارة عن مجلد وملف إعدادات، وحذف المجلد وحده يتلفه."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administreres af Android Studio. Slet emulatorer i dets Device Manager: hver enkelt er en mappe plus en indstillingsfil, og hvis man kun fjerner mappen, går den i stykker."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird von Android Studio verwaltet. Lösche Emulatoren dort im Device Manager: Jeder besteht aus einem Ordner plus einer Einstellungsdatei – das Löschen nur des Ordners macht ihn unbrauchbar."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestionado por Android Studio. Elimina los emuladores desde su Device Manager: cada uno consta de una carpeta y un archivo de ajustes, y borrar solo la carpeta lo deja inservible."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android Studion hallinnoima. Poista emulaattorit sen Device Managerissa: kukin on kansio ja asetustiedosto, ja pelkän kansion poistaminen rikkoo sen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Géré par Android Studio. Supprimez les émulateurs dans son Device Manager : chacun est un dossier accompagné d’un fichier de réglages, et ne supprimer que le dossier le corrompt."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android Studio द्वारा प्रबंधित। एम्युलेटर को इसके Device Manager में डिलीट करें: प्रत्येक एक फ़ोल्डर और सेटिंग फ़ाइल होता है, और केवल फ़ोल्डर हटाने से यह खराब हो जाता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dikelola oleh Android Studio. Hapus emulator melalui Device Manager: masing-masing terdiri dari folder dan file pengaturan, dan menghapus foldernya saja akan merusaknya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestito da Android Studio. Elimina gli emulatori da Device Manager: ognuno è composto da una cartella e da un file di impostazioni; rimuovere solo la cartella lo danneggia."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android Studio で管理されています。エミュレータは Device Manager から削除してください。各エミュレータはフォルダと設定ファイルの組で構成されており、フォルダだけを削除すると破損します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android Studio에서 관리합니다. 에뮬레이터는 Device Manager에서 삭제하세요. 각 에뮬레이터는 폴더와 설정 파일로 구성되어 있어 폴더만 삭제하면 손상됩니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administreres av Android Studio. Slett emulatorer i Device Manager: hver enkelt består av en mappe og en innstillingsfil, og å fjerne bare mappen ødelegger den."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beheerd door Android Studio. Verwijder emulators in Device Manager: elke emulator bestaat uit een map en een instellingenbestand; alleen de map verwijderen maakt hem onbruikbaar."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zarządzane przez Android Studio. Usuwaj emulatory w jego oknie Device Manager: każdy to folder i plik ustawień, a usunięcie samego folderu go uszkadza."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerenciado pelo Android Studio. Apague emuladores no Device Manager: cada um consiste em uma pasta e um arquivo de configurações, e remover só a pasta o danifica."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Управляется Android Studio. Удаляйте эмуляторы через Device Manager: каждый эмулятор состоит из папки и файла настроек, и удаление одной папки нарушит его работу."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hanteras av Android Studio. Radera emulatorer i dess Device Manager: varje emulator består av en mapp och en inställningsfil, och att bara ta bort mappen förstör den."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "จัดการโดย Android Studio ให้ลบโปรแกรมจำลองใน Device Manager ของโปรแกรม: แต่ละตัวประกอบด้วยโฟลเดอร์และไฟล์การตั้งค่า การลบเฉพาะโฟลเดอร์จะทำให้เสียหาย"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android Studio tarafından yönetilir. Emülatörleri Device Manager üzerinden silin: her biri bir klasör ve bir ayar dosyasından oluşur; yalnızca klasörü silmek yapıyı bozar."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do Android Studio quản lý. Hãy xóa trình mô phỏng trong Device Manager: mỗi trình mô phỏng gồm một thư mục và một tệp cài đặt, nên chỉ xóa thư mục sẽ làm hỏng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由 Android Studio 管理。请在 Device Manager 中删除模拟器：每个模拟器由一个文件夹和一个设置文件组成，仅删除文件夹会导致损坏。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由 Android Studio 管理。請在 Device Manager 中刪除模擬器：每個模擬器包含一個檔案夾與一個設定檔，只刪除檔案夾會導致損壞。"
+          }
+        }
+      }
+    },
+    "Managed by Android Studio. Remove packages in its SDK Manager, or with `sdkmanager --uninstall`." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُدار عبر Android Studio. أزِل الحزم من SDK Manager الخاص به، أو باستخدام `sdkmanager --uninstall`."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administreres af Android Studio. Fjern pakker i dets SDK Manager eller med `sdkmanager --uninstall`."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird von Android Studio verwaltet. Entferne Pakete dort im SDK Manager oder mit `sdkmanager --uninstall`."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestionado por Android Studio. Elimina los paquetes en su SDK Manager o con `sdkmanager --uninstall`."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android Studion hallinnoima. Poista paketit sen SDK Managerissa tai komennolla `sdkmanager --uninstall`."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Géré par Android Studio. Supprimez des paquets dans son SDK Manager ou avec `sdkmanager --uninstall`."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android Studio द्वारा प्रबंधित। पैकेज को इसके SDK Manager में या `sdkmanager --uninstall` से हटाएँ।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dikelola oleh Android Studio. Hapus paket di SDK Manager, atau dengan `sdkmanager --uninstall`."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestito da Android Studio. Rimuovi i pacchetti da SDK Manager o con `sdkmanager --uninstall`."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android Studio で管理されています。パッケージは SDK Manager または `sdkmanager --uninstall` で削除してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android Studio에서 관리합니다. SDK Manager 또는 `sdkmanager --uninstall`로 패키지를 제거하세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administreres av Android Studio. Fjern pakker i SDK Manager, eller med `sdkmanager --uninstall`."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beheerd door Android Studio. Verwijder pakketten in SDK Manager of met `sdkmanager --uninstall`."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zarządzane przez Android Studio. Usuwaj pakiety w SDK Manager lub poleceniem `sdkmanager --uninstall`."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerenciado pelo Android Studio. Remova pacotes no SDK Manager ou com `sdkmanager --uninstall`."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Управляется Android Studio. Удаляйте пакеты через SDK Manager или командой `sdkmanager --uninstall`."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hanteras av Android Studio. Ta bort paket i dess SDK Manager eller med `sdkmanager --uninstall`."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "จัดการโดย Android Studio ให้ลบแพ็กเกจใน SDK Manager หรือใช้คำสั่ง `sdkmanager --uninstall`"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android Studio tarafından yönetilir. Paketleri SDK Manager üzerinden veya `sdkmanager --uninstall` komutuyla kaldırın."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do Android Studio quản lý. Gỡ bỏ các gói trong SDK Manager hoặc bằng lệnh `sdkmanager --uninstall`."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由 Android Studio 管理。请在 SDK Manager 中移除软件包，或使用 `sdkmanager --uninstall`。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由 Android Studio 管理。請在 SDK Manager 中移除套件，或使用 `sdkmanager --uninstall`。"
+          }
+        }
+      }
+    },
     "Managed by Xcode. Use Xcode’s Devices window." : {
       "localizations" : {
         "ar" : {
@@ -23264,6 +26256,142 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "與已安裝的 App %@（%@）相符"
+          }
+        }
+      }
+    },
+    "Maven repository" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مستودع Maven"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maven-arkiv"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maven-Repository"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repositorio de Maven"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maven-tietovarasto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dépôt Maven"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maven रिपॉज़िटरी"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repositori Maven"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repository Maven"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maven リポジトリ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maven 저장소"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maven-lager"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maven-repository"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repozytorium Maven"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repositório Maven"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Репозиторий Maven"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maven-förråd"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คลัง Maven"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maven deposu"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kho lưu trữ Maven"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maven 仓库"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maven 儲存庫"
           }
         }
       }
@@ -24498,6 +27626,278 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "模型重新下載可能非常龐大。"
+          }
+        }
+      }
+    },
+    "Models downloaded in LM Studio, one folder per publisher." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النماذج المنزّلة في LM Studio، مجلد واحد لكل ناشر."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modeller downloadet i LM Studio, én mappe pr. udgiver."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In LM Studio heruntergeladene Modelle, ein Ordner pro Herausgeber."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelos descargados en LM Studio, una carpeta por editor."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LM Studiossa ladatut mallit, yksi kansio julkaisijaa kohti."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèles téléchargés dans LM Studio, un dossier par éditeur."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LM Studio में डाउनलोड किए गए मॉडल, प्रति प्रकाशक एक फ़ोल्डर।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model yang diunduh di LM Studio, satu folder per penerbit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelli scaricati in LM Studio, una cartella per autore."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LM Studio でダウンロードしたモデル（公開元ごとに1フォルダ）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LM Studio에서 다운로드한 모델(게시자별 폴더)."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modeller lastet ned i LM Studio, én mappe per utgiver."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modellen gedownload in LM Studio, één map per uitgever."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modele pobrane w LM Studio, po jednym folderze na wydawcę."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelos baixados no LM Studio, uma pasta por publicador."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модели, загруженные в LM Studio, по одной папке на издателя."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modeller hämtade i LM Studio, en mapp per utgivare."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โมเดลที่ดาวน์โหลดใน LM Studio แยกหนึ่งโฟลเดอร์ต่อผู้เผยแพร่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LM Studio’da indirilen modeller, yayıncı başına bir klasör."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các mô hình đã tải trong LM Studio, mỗi nhà phát hành một thư mục."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 LM Studio 中下载的模型，每个发布者对应一个文件夹。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 LM Studio 中下載的模型，每個發佈者對應一個檔案夾。"
+          }
+        }
+      }
+    },
+    "Models downloaded with Ollama. Models built on the same base share data, so removing one can free less than its size." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النماذج المنزّلة باستخدام Ollama. تتشارك النماذج المبنية على الأساس نفسه في البيانات، لذا قد يحرر حذف أحدها مساحة أقل من حجمه."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modeller downloadet med Ollama. Modeller baseret på samme grundlag deler data, så fjernelse af én kan frigøre mindre end dens størrelse."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Ollama heruntergeladene Modelle. Modelle mit derselben Basis teilen sich Daten, sodass das Entfernen eines Modells weniger Speicher freigeben kann als seine Größe."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelos descargados con Ollama. Los modelos basados en la misma base comparten datos, por lo que eliminar uno puede liberar menos espacio que su tamaño."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollamalla ladatut mallit. Samaa pohjaa käyttävät mallit jakavat tietoja, joten yhden poistaminen voi vapauttaa kokoaan vähemmän tilaa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèles téléchargés avec Ollama. Les modèles reposant sur la même base partagent des données ; en supprimer un peut donc libérer moins que sa taille."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama के साथ डाउनलोड किए गए मॉडल। एक ही बेस पर बने मॉडल डेटा साझा करते हैं, इसलिए किसी एक को हटाने से उसके आकार से कम स्थान खाली हो सकता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model yang diunduh dengan Ollama. Model yang dibangun di atas dasar yang sama berbagi data, sehingga menghapus satu model dapat membebaskan ruang lebih sedikit dari ukurannya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelli scaricati con Ollama. I modelli basati sullo stesso modello di partenza condividono dati, quindi rimuoverne uno può liberare meno spazio rispetto alla sua dimensione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama でダウンロードしたモデル。同じベースから構築されたモデルはデータを共有しているため、1つ削除してもそのサイズ分すべてが解放されない場合があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama로 다운로드한 모델입니다. 같은 기반 모델에서 파생된 모델들은 데이터를 공유하므로 하나를 제거해도 표시된 크기만큼 확보되지 않을 수 있습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modeller lastet ned med Ollama. Modeller bygget på samme base deler data, så å fjerne én kan frigjøre mindre plass enn størrelsen tilsier."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modellen gedownload met Ollama. Modellen op dezelfde basis delen gegevens, dus het verwijderen van één model kan minder ruimte vrijmaken dan de weergegeven grootte."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modele pobrane przez Ollama. Modele oparte na tej samej bazie współdzielą dane, więc usunięcie jednego może zwolnić mniej miejsca, niż wynosi jego rozmiar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelos baixados com o Ollama. Modelos baseados na mesma origem compartilham dados, então remover um pode liberar menos espaço do que o tamanho dele."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модели, загруженные через Ollama. Модели на одной основе используют общие данные, поэтому удаление одной может освободить меньше места, чем её размер."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modeller hämtade med Ollama. Modeller som bygger på samma bas delar data, så att ta bort en kan frigöra mindre än dess storlek."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โมเดลที่ดาวน์โหลดด้วย Ollama โมเดลที่ใช้ฐานเดียวกันจะใช้ข้อมูลร่วมกัน ดังนั้นการลบโมเดลหนึ่งอาจคืนพื้นที่ได้น้อยกว่าขนาดของตัวมัน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama ile indirilen modeller. Aynı temel üzerine kurulu modeller veri paylaştığından, birini kaldırmak boyutundan daha az yer açabilir."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các mô hình đã tải bằng Ollama. Các mô hình cùng nền tảng dùng chung dữ liệu, nên xóa một mô hình có thể giải phóng ít dung lượng hơn kích thước của nó."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过 Ollama 下载的模型。基于同一底座的模型会共享数据，因此移除其中一个释放的空间可能小于其自身大小。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "透過 Ollama 下載的模型。基於相同基礎的模型會共用資料，因此移除其中一個所釋放的空間可能小於其本身大小。"
           }
         }
       }
@@ -27616,6 +31016,142 @@
         }
       }
     },
+    "Ollama models" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نماذج Ollama"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama-modeller"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama-Modelle"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelos de Ollama"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama-mallit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèles Ollama"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama मॉडल"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model Ollama"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelli Ollama"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama モデル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama 모델"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama-modeller"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama-modellen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modele Ollama"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelos do Ollama"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модели Ollama"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama-modeller"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โมเดล Ollama"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama modelleri"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mô hình Ollama"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama 模型"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama 模型"
+          }
+        }
+      }
+    },
     "Only %lld%% of the startup disk is available (including purgeable space)." : {
       "localizations" : {
         "ar" : {
@@ -29522,6 +33058,142 @@
         }
       }
     },
+    "Platforms, system images, build tools and the NDK installed by Android Studio’s SDK Manager." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المنصات وصور النظام وأدوات البناء وNDK المثبتة عبر SDK Manager في Android Studio."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Platforme, systembilleder, build-værktøjer og NDK installeret af Android Studios SDK Manager."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plattformen, System-Images, Build-Tools und das NDK, installiert über den SDK Manager von Android Studio."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plataformas, imágenes del sistema, herramientas de compilación y el NDK instalados por el SDK Manager de Android Studio."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alustat, järjestelmäkuvat, käännöstyökalut ja NDK, jotka on asennettu Android Studion SDK Managerilla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plateformes, images système, outils de build et NDK installés par le SDK Manager d’Android Studio."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android Studio के SDK Manager द्वारा इंस्टॉल किए गए प्लेटफ़ॉर्म, सिस्टम इमेज, बिल्ड टूल और NDK।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Platform, image sistem, alat build, dan NDK yang diinstal oleh SDK Manager Android Studio."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piattaforme, immagini di sistema, strumenti di build e NDK installati tramite SDK Manager di Android Studio."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android Studio の SDK Manager でインストールされたプラットフォーム、システムイメージ、ビルドツール、および NDK。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android Studio의 SDK Manager로 설치된 플랫폼, 시스템 이미지, 빌드 도구 및 NDK."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plattformer, systembilder, byggeverktøy og NDK installert via Android Studios SDK Manager."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Platforms, systeemimages, buildtools en de NDK die zijn geïnstalleerd via SDK Manager van Android Studio."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Platformy, obrazy systemów, narzędzia kompilacji i NDK zainstalowane przez SDK Manager w Android Studio."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plataformas, imagens de sistema, ferramentas de compilação e o NDK instalados pelo SDK Manager do Android Studio."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Платформы, образы систем, инструменты сборки и NDK, установленные через SDK Manager в Android Studio."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plattformar, systemavbilder, byggverktyg och NDK installerade av Android Studios SDK Manager."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แพลตฟอร์ม อิมเมจระบบ เครื่องมือบิลด์ และ NDK ที่ติดตั้งผ่าน SDK Manager ของ Android Studio"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android Studio’nun SDK Manager’ı ile yüklenen platformlar, sistem görüntüleri, derleme araçları ve NDK."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các nền tảng, ảnh hệ thống, công cụ dựng và NDK được cài đặt qua SDK Manager của Android Studio."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过 Android Studio 的 SDK Manager 安装的平台、系统映像、构建工具和 NDK。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "透過 Android Studio 的 SDK Manager 安裝的平台、系統映像檔、建置工具與 NDK。"
+          }
+        }
+      }
+    },
     "Pod sources cached by CocoaPods." : {
       "comment" : "Cleanup rule pkg.cocoapods.cache (description), CleanupRules.json",
       "extractionState" : "manual",
@@ -30336,6 +34008,142 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "專案相依項目"
+          }
+        }
+      }
+    },
+    "Project Dependencies & Builds" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اعتماديات المشاريع وبناؤها"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projektafhængigheder og builds"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projektabhängigkeiten & Builds"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dependencias y compilaciones de proyectos"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projektien riippuvuudet ja käännökset"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dépendances et builds de projets"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट डिपेंडेंसी और बिल्ड"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dependensi & Build Proyek"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dipendenze e build di progetto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロジェクトの依存関係とビルド"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트 종속성 및 빌드"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prosjektavhengigheter og bygg"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projectafhankelijkheden en builds"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zależności i kompilacje projektów"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dependências e Compilações de Projetos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зависимости и сборки проектов"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projektberoenden och byggen"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ส่วนพึ่งพาและบิลด์ของโปรเจกต์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proje Bağımlılıkları ve Derlemeler"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phần phụ thuộc & Bản dựng dự án"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "项目依赖与构建产物"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "專案相依套件與建置產物"
           }
         }
       }
@@ -47670,6 +51478,142 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS 需要可用空間用於虛擬記憶體、更新和快取；空間不足會拖慢系統並阻擋更新。"
+          }
+        }
+      }
+    },
+    "macOS privacy protection blocked this. Allow Full Disk Access for PureClean in System Settings → Privacy & Security, then try again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "منعت حماية الخصوصية في macOS هذا الإجراء. اسمح لـ PureClean بالوصول الكامل إلى القرص في إعدادات النظام ← الخصوصية والأمن، ثم حاول مرة أخرى."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS’ beskyttelse af anonymitet forhindrede dette. Giv PureClean Fuld diskadgang i Systemindstillinger → Anonymitet og sikkerhed, og prøv igen."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Datenschutz von macOS hat das verhindert. Erlaube PureClean den Festplattenvollzugriff unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ und versuche es erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La protección de privacidad de macOS lo impidió. Permite a PureClean el Acceso total al disco en Ajustes del Sistema → Privacidad y seguridad y vuelve a intentarlo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOSin tietosuoja esti tämän. Salli PureCleanille Täysi levyn käyttöoikeus kohdassa Järjestelmäasetukset → Tietosuoja ja turvallisuus ja yritä uudelleen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La protection de la confidentialité de macOS l’a empêché. Autorisez l’Accès complet au disque pour PureClean dans Réglages Système → Confidentialité et sécurité, puis réessayez."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS की गोपनीयता सुरक्षा ने इसे रोक दिया। सिस्टम सेटिंग्ज़ → गोपनीयता और सुरक्षा में PureClean को पूर्ण डिस्क एक्सेस की अनुमति दें, फिर दोबारा कोशिश करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perlindungan privasi macOS memblokir ini. Izinkan Akses Disk Penuh untuk PureClean di Pengaturan Sistem → Privasi & Keamanan, lalu coba lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La protezione della privacy di macOS lo ha impedito. Consenti l’Accesso completo al disco a PureClean in Impostazioni di Sistema → Privacy e sicurezza, poi riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS のプライバシー保護によりブロックされました。「システム設定」→「プライバシーとセキュリティ」で PureClean にフルディスクアクセスを許可してから、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 개인정보 보호 기능이 이 작업을 차단했습니다. 시스템 설정 → 개인정보 보호 및 보안에서 PureClean에 전체 디스크 접근 권한을 허용한 다음 다시 시도하십시오."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personvernbeskyttelsen i macOS blokkerte dette. Gi PureClean full disktilgang under Systeminnstillinger → Personvern og sikkerhet, og prøv igjen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De privacybescherming van macOS heeft dit geblokkeerd. Geef PureClean volledige schijftoegang via Systeeminstellingen → Privacy en beveiliging en probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ochrona prywatności macOS zablokowała tę operację. Zezwól PureClean na Pełny dostęp do dysku w Ustawieniach systemowych → Prywatność i ochrona, a następnie spróbuj ponownie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A proteção de privacidade do macOS bloqueou isso. Permita o Acesso Total ao Disco para o PureClean em Ajustes do Sistema → Privacidade e Segurança e tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Защита конфиденциальности macOS заблокировала это действие. Разрешите PureClean «Доступ к диску» в разделе «Системные настройки» → «Конфиденциальность и безопасность» и повторите попытку."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS integritetsskydd blockerade detta. Ge PureClean Fullständig skivåtkomst under Systeminställningar → Integritet och säkerhet och försök igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การป้องกันความเป็นส่วนตัวของ macOS บล็อกการทำงานนี้ อนุญาตการเข้าถึงดิสก์เต็มรูปแบบให้ PureClean ใน การตั้งค่าระบบ → ความเป็นส่วนตัวและความปลอดภัย แล้วลองอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS gizlilik koruması bunu engelledi. Sistem Ayarları → Gizlilik ve Güvenlik bölümünde PureClean’e Tam Disk Erişimi izni verin, sonra yeniden deneyin."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tính năng bảo vệ quyền riêng tư của macOS đã chặn thao tác này. Hãy cho phép PureClean Truy cập toàn bộ ổ đĩa trong Cài đặt hệ thống → Quyền riêng tư & Bảo mật, rồi thử lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 隐私保护阻止了此操作。请在“系统设置”→“隐私与安全性”中为 PureClean 开启完全磁盘访问权限，然后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 隱私權保護阻擋了此動作。請在「系統設定」→「隱私權與安全性」中為 PureClean 開啟完整磁碟取用權限，然後再試一次。"
           }
         }
       }

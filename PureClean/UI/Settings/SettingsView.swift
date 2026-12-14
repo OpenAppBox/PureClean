@@ -29,6 +29,7 @@ struct SettingsView: View {
                     case .general: GeneralPane()
                     case .appearance: AppearancePane()
                     case .scanning: ScanningPane()
+                    case .permissions: PermissionsPane()
                     case .exclusions: ExclusionsPane()
                     case .privacy: PrivacyPane()
                     case .safety: SafetyPane()
@@ -85,7 +86,7 @@ struct SettingsView: View {
 }
 
 enum SettingsPane: String, CaseIterable, Identifiable {
-    case general, appearance, scanning, exclusions, privacy, safety
+    case general, appearance, scanning, permissions, exclusions, privacy, safety
     var id: String { rawValue }
 
     var title: String {
@@ -93,6 +94,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .general: String(localized: "General")
         case .appearance: String(localized: "Appearance")
         case .scanning: String(localized: "settings.pane.scanning", defaultValue: "Scanning", comment: "Settings pane name (a noun), not “scan in progress”")
+        case .permissions: String(localized: "Permissions")
         case .exclusions: String(localized: "Exclusions")
         case .privacy: String(localized: "Privacy & Data")
         case .safety: String(localized: "Safety")
@@ -105,7 +107,8 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .appearance: String(localized: "Light or dark, and how much moves on screen.")
         case .scanning: String(localized: "What PureClean measures, and how detailed the index is.")
         case .exclusions: String(localized: "Places PureClean skips when scanning or never proposes for cleanup.")
-        case .privacy: String(localized: "What PureClean keeps on this Mac, and the permissions it uses.")
+        case .permissions: String(localized: "What PureClean may look at. Each permission is asked once.")
+        case .privacy: String(localized: "What PureClean keeps on this Mac.")
         case .safety: String(localized: "How PureClean removes things, and what it never touches.")
         }
     }
@@ -115,6 +118,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .general: "gearshape.fill"
         case .appearance: "paintpalette.fill"
         case .scanning: "dot.radiowaves.left.and.right"
+        case .permissions: "key.fill"
         case .exclusions: "eye.slash.fill"
         case .privacy: "hand.raised.fill"
         case .safety: "checkmark.shield.fill"
@@ -126,6 +130,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .general: Theme.neutralA
         case .appearance: .indigo
         case .scanning: SidebarItem.overview.hue
+        case .permissions: .teal
         case .exclusions: .orange
         case .privacy: Theme.brandBlue
         case .safety: Theme.good
@@ -139,7 +144,8 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .appearance: [String(localized: "Dark"), String(localized: "Light"), String(localized: "Reduce animations")]
         case .scanning: [String(localized: "Locations"), String(localized: "Folders"), String(localized: "External volumes (opt-in)"), String(localized: "Index detail")]
         case .exclusions: [String(localized: "Exclude"), String(localized: "Folders")]
-        case .privacy: [String(localized: "Database"), String(localized: "History"), String(localized: "Full Disk Access…"), String(localized: "Permissions")]
+        case .permissions: [String(localized: "Full Disk Access…"), String(localized: "Folder access"), String(localized: "Revoke")]
+        case .privacy: [String(localized: "Database"), String(localized: "History")]
         case .safety: [String(localized: "Trash"), String(localized: "Protected")]
         }
     }
@@ -309,8 +315,102 @@ private struct GeneralPane: View {
                 .accessibilityAddTraits(settings.byteStyle == style ? .isSelected : [])
             }
         }
-        SettingsGroup {
-            SettingsRow(title: "PureClean has no notifications, login items or background activity. It only works while you use it.", symbol: "moon.zzz") { EmptyView() }
+        SettingsGroup(title: "Details") {
+            SettingsRow(title: "Show details",
+                        detail: "Opens every Details section and lists each item in cleanup reviews, for when you want every number up front.",
+                        symbol: "list.bullet.rectangle") {
+                Toggle("Show details", isOn: $settings.showDetails).labelsHidden().toggleStyle(.switch)
+            }
+        }
+        MenuBarSettingsGroup()
+        if !settings.showMenuBarItem && !settings.lowSpaceAlertEnabled && LoginItem.status == .disabled {
+            SettingsGroup {
+                SettingsRow(title: "PureClean has no notifications, login items or background activity. It only works while you use it.", symbol: "moon.zzz") { EmptyView() }
+            }
+        }
+    }
+}
+
+/// The menu bar item, open at login and the low-space warning. All off by default.
+private struct MenuBarSettingsGroup: View {
+    @Environment(AppModel.self) private var app
+    @State private var loginItem = LoginItem.status
+    @State private var loginError: String?
+    @State private var notificationsDenied = false
+
+    var body: some View {
+        @Bindable var settings = app.settings
+        SettingsGroup(title: "Menu Bar & Alerts", footer: "Warnings work while PureClean is running. With the menu bar item on, closing the window keeps PureClean running in the menu bar.") {
+            SettingsRow(title: "Show in menu bar", detail: "Free space on the startup disk, one click away.", symbol: "menubar.rectangle") {
+                Toggle("Show in menu bar", isOn: Binding(get: { settings.showMenuBarItem }, set: { app.setMenuBarItem($0) }))
+                    .labelsHidden().toggleStyle(.switch)
+            }
+            if settings.showMenuBarItem {
+                SettingsRow(title: "Show free space next to the icon", symbol: "textformat.123") {
+                    Toggle("Show free space next to the icon", isOn: $settings.menuBarShowsFreeSpace).labelsHidden().toggleStyle(.switch)
+                }
+                SettingsRow(title: "Open at login", detail: loginDetail, symbol: "power") {
+                    HStack {
+                        if loginItem == .requiresApproval {
+                            Button("Open Login Items Settings") { SystemActions.openLoginItemsSettings() }
+                        }
+                        Toggle("Open at login", isOn: Binding(get: { loginItem != .disabled }, set: setLoginItem))
+                            .labelsHidden().toggleStyle(.switch)
+                    }
+                }
+            }
+            SettingsRow(title: "Warn when free space is low",
+                        detail: notificationsDenied ? "Notifications are off for PureClean. Allow them in System Settings → Notifications." : "A notification when the startup disk has less free space than this.",
+                        symbol: "bell.badge") {
+                HStack {
+                    if notificationsDenied {
+                        Button("Open Notification Settings") { SystemActions.openNotificationSettings() }
+                    }
+                    Picker("Warn below", selection: $settings.lowSpaceThresholdGB) {
+                        ForEach(AppSettings.lowSpaceThresholdChoices, id: \.self) { gb in
+                            Text(ByteFormat.string(Int64(gb) * 1_000_000_000, style: .decimal)).tag(gb)
+                        }
+                    }
+                    .labelsHidden().fixedSize()
+                    .disabled(!settings.lowSpaceAlertEnabled)
+                    Toggle("Warn when free space is low", isOn: Binding(get: { settings.lowSpaceAlertEnabled }, set: setAlert))
+                        .labelsHidden().toggleStyle(.switch)
+                }
+            }
+        }
+        .onChange(of: settings.lowSpaceThresholdGB) { _, _ in
+            app.diskSpace.alertSettingsChanged()
+            app.diskSpace.refresh()
+        }
+        .task {
+            loginItem = LoginItem.status
+            if settings.lowSpaceAlertEnabled { notificationsDenied = await LowSpaceNotification.isDenied() }
+        }
+    }
+
+    private var loginDetail: LocalizedStringKey? {
+        if let loginError { return LocalizedStringKey(loginError.markdownEscaped) }
+        return loginItem == .requiresApproval ? "Approve PureClean in System Settings → General → Login Items." : nil
+    }
+
+    private func setLoginItem(_ on: Bool) {
+        do {
+            try LoginItem.set(on)
+            loginError = nil
+        } catch {
+            loginError = error.localizedDescription
+        }
+        loginItem = LoginItem.status
+    }
+
+    /// Permission to notify is asked for here, when the warning is turned on, never earlier.
+    private func setAlert(_ on: Bool) {
+        app.settings.lowSpaceAlertEnabled = on
+        guard on else { notificationsDenied = false; return }
+        Task {
+            notificationsDenied = !(await LowSpaceNotification.requestAuthorization())
+            app.diskSpace.alertSettingsChanged()
+            app.diskSpace.refresh()
         }
     }
 }
@@ -502,6 +602,73 @@ private struct ScanningPane: View {
     }
 }
 
+// MARK: - Permissions
+
+/// The same permissions as the setup screen, plus folders and drives added one by one.
+private struct PermissionsPane: View {
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            SettingsGroup(title: "Access", footer: "Each permission is asked once and kept. PureClean reads only names, sizes and dates, and moves things to the Trash only after your review.") {
+                SettingsRow(title: "Your Mac’s disk", detail: "Your home folder, entire-disk scans and moving apps you uninstall to the Trash.", symbol: "internaldrive") {
+                    HStack(spacing: 10) {
+                        switch app.access.coverage {
+                        case .disk:
+                            StatusChip(level: .good, text: String(localized: "Allowed"))
+                            if app.access.isRequired { Button("Revoke") { app.access.revoke(FolderAccess.diskPath) } }
+                        case .homeOnly:
+                            StatusChip(level: .attention, text: String(localized: "Home folder only"))
+                            Button("Allow Whole Disk…") { app.access.requestDisk() }.fixedSize()
+                        case .none:
+                            StatusChip(level: .neutral, text: String(localized: "Not allowed"))
+                            Button("Allow Access…") { app.access.requestDisk() }.fixedSize()
+                        }
+                    }
+                }
+                SettingsRow(title: "Full Disk Access", detail: "Stops macOS from asking folder by folder, and lets scans measure Mail, Messages and other apps’ data.", symbol: "lock.shield") {
+                    if app.privacy.fullDiskAccess == .granted {
+                        StatusChip(level: .good, text: String(localized: "Allowed"))
+                    } else {
+                        Button("Open System Settings…") { SystemActions.openFullDiskAccessSettings() }
+                            .fixedSize()
+                    }
+                }
+            }
+            if app.access.isRequired {
+                SettingsGroup(title: "Other drives and folders", footer: "A folder on another drive is allowed when you add it to a scan or drop it on PureClean. Revoking one hides it from PureClean until you choose it again.") {
+                    if app.access.otherGrants.isEmpty && app.access.offline.isEmpty {
+                        SettingsRow(title: "None yet.", symbol: "externaldrive") { EmptyView() }
+                    }
+                    ForEach(app.access.otherGrants, id: \.self) { path in
+                        SettingsRow(title: LocalizedStringKey(abbreviate(path).markdownEscaped), symbol: FolderAccess.isOnOtherDisk(path) ? "externaldrive.fill" : "folder.fill") {
+                            Button("Revoke") { app.access.revoke(path) }
+                        }
+                    }
+                    ForEach(app.access.offline, id: \.self) { path in
+                        SettingsRow(title: LocalizedStringKey(abbreviate(path).markdownEscaped), symbol: "externaldrive.badge.xmark") {
+                            HStack {
+                                Text("Not connected").foregroundStyle(.secondary)
+                                Button("Revoke") { app.access.revoke(path) }
+                            }
+                        }
+                    }
+                    SettingsRow(title: "Add Folder…", symbol: "plus.circle") {
+                        Button("Add…") {
+                            let panel = NSOpenPanel()
+                            panel.canChooseDirectories = true
+                            panel.canChooseFiles = false
+                            panel.prompt = String(localized: "Allow Access")
+                            if panel.runModal() == .OK, let url = panel.url { app.access.remember(url) }
+                        }
+                    }
+                }
+            }
+        }
+        .task { app.privacy.refresh() }
+    }
+}
+
 // MARK: - Exclusions
 
 private struct ExclusionsPane: View {
@@ -580,7 +747,6 @@ private struct PrivacyPane: View {
     @State private var databaseSize: Int64 = 0
     @State private var confirmScanClear = false
     @State private var confirmHistoryClear = false
-    @State private var fullDiskAccess = FullDiskAccess.Status.unknown
 
     var body: some View {
         @Bindable var settings = app.settings
@@ -606,48 +772,10 @@ private struct PrivacyPane: View {
                     Toggle("Keep detailed history (file paths)", isOn: $settings.keepDetailedHistory).labelsHidden().toggleStyle(.switch)
                 }
             }
-            SettingsGroup(title: "Permissions", footer: "PureClean works with your normal user permissions. Full Disk Access is optional: it lets scans measure protected locations such as Mail, Messages and other apps’ data. PureClean cannot grant it to itself.") {
-                SettingsRow(title: "Full Disk Access", symbol: "lock.shield") {
-                    HStack(spacing: 10) {
-                        switch fullDiskAccess {
-                        case .granted: StatusChip(level: .good, text: String(localized: "Allowed"))
-                        case .denied: StatusChip(level: .neutral, text: String(localized: "Not allowed"))
-                        case .unknown: EmptyView()
-                        }
-                        Button("Open Full Disk Access Settings…") { SystemActions.openFullDiskAccessSettings() }
-                    }
-                }
-            }
-            if app.access.isRequired {
-                SettingsGroup(title: "Folder access", footer: "macOS lets PureClean see only the folders you choose. Revoking a folder hides it from PureClean until you choose it again.") {
-                    ForEach(app.access.granted, id: \.self) { path in
-                        SettingsRow(title: LocalizedStringKey(abbreviate(path).markdownEscaped), symbol: "folder.fill") {
-                            Button("Revoke") { app.access.revoke(path) }
-                        }
-                    }
-                    SettingsRow(title: "Add Folder…", symbol: "plus.circle") {
-                        HStack {
-                            if !app.access.hasAccess(to: "/Applications") {
-                                Button("Allow Applications Folder…") {
-                                    app.access.request("/Applications", message: String(localized: "Choose “Applications” so PureClean can move apps you uninstall to the Trash."))
-                                }
-                            }
-                            Button("Add…") {
-                                let panel = NSOpenPanel()
-                                panel.canChooseDirectories = true
-                                panel.canChooseFiles = false
-                                panel.prompt = String(localized: "Allow Access")
-                                if panel.runModal() == .OK, let url = panel.url { app.access.remember(url) }
-                            }
-                        }
-                    }
-                }
-            }
         }
             .task {
                 databaseSize = await app.store?.databaseSize() ?? 0
-                let granted = app.access.hasHomeAccess
-                fullDiskAccess = await Task.detached { FullDiskAccess.status(homeGranted: granted) }.value
+                app.privacy.refresh()
             }
             .confirmationDialog("Delete all scan history?", isPresented: $confirmScanClear) {
                 Button("Delete Scan History", role: .destructive) {
@@ -672,26 +800,6 @@ private struct PrivacyPane: View {
             } message: {
                 Text("Items already in the Trash stay there, but PureClean will no longer be able to put them back for you.")
             }
-    }
-}
-
-/// Whether PureClean has Full Disk Access, judged by reading a folder only that permission opens
-/// (no prompt is shown; macOS just refuses). Unknown when none exists or, in the App Sandbox, when
-/// the home folder hasn't been granted yet.
-enum FullDiskAccess {
-    enum Status { case granted, denied, unknown }
-
-    /// - Parameter homeGranted: in the App Sandbox, whether the home folder is granted; without it
-    ///   the sandbox, not Full Disk Access, refuses the read.
-    nonisolated static func status(homeGranted: Bool = !PathTools.isSandboxed) -> Status {
-        guard homeGranted else { return .unknown }
-        let library = PathTools.userHome + "/Library/"
-        for folder in ["Safari", "Mail", "Messages", "Containers/com.apple.Safari"] {
-            let path = library + folder
-            guard case .success = FileStat.lstat(path) else { continue }
-            return (try? FileManager.default.contentsOfDirectory(atPath: path)) != nil ? .granted : .denied
-        }
-        return .unknown
     }
 }
 

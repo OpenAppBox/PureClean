@@ -21,13 +21,20 @@ enum SidebarItem: String, Hashable, CaseIterable, Identifiable {
         case .smartClean: "Smart Clean"
         case .explorer: "Storage Explorer"
         case .applications: "Applications"
-        case .orphans: "Orphaned Remnants"
+        case .orphans: "Leftovers"
         case .duplicates: "Duplicates"
         case .developer: "Developer Storage"
         case .performance: "Performance"
         case .history: "History"
         }
     }
+
+    /// The sidebar's sections, in order: everyday cleaning first, then the tools for a closer look.
+    static let sections: [(title: LocalizedStringKey, items: [SidebarItem])] = [
+        ("Clean", [.overview, .smartClean, .applications, .orphans]),
+        ("Tools", [.explorer, .duplicates, .developer, .performance]),
+        ("Activity", [.history]),
+    ]
 
     var symbol: String {
         switch self {
@@ -53,6 +60,10 @@ struct RootView: View {
     @State private var visited: Set<SidebarItem> = []
     /// The launch work below runs once per window, not again after the subscribe screen.
     @State private var launched = false
+    /// The index is loaded: drops can be shown.
+    @State private var ready = false
+    /// Something is being dragged over the window.
+    @State private var dropTargeted = false
 
     var body: some View {
         // App Store copies: the subscribe screen until StoreKit confirms the subscription.
@@ -83,10 +94,12 @@ struct RootView: View {
                     }
                 } else if app.isDemo && !app.demoReady {
                     ScreenScaffold(item: .overview) { ProgressView().frame(maxWidth: .infinity) }
-                } else if !app.access.hasHomeAccess {
-                    AccessGateView()
+                } else if !app.access.hasHomeAccess || app.setupPending {
+                    SetupView()
                 } else {
                     detail(for: selection ?? .overview)
+                        // Remembered view state (Details sections) lives with the app's other settings.
+                        .defaultAppStorage(app.settings.defaults)
                         .environment(\.playsIntroAnimations, !visited.contains(selection ?? .overview))
                         .id(selection)
                         .task(id: selection) {
@@ -111,6 +124,7 @@ struct RootView: View {
             #endif
             await app.bootstrap()
             await app.explorer.sessionDidChange()
+            ready = true
             #if DEBUG
             if app.isDemo {
                 await DemoContent.install(into: app)
@@ -131,10 +145,41 @@ struct RootView: View {
             await DevelopmentHooks.afterLaunch(app: app) { selection = $0 }
             #endif
         }
+        // Drop a folder or disk on the window to see it in Storage Explorer (or to scan it).
+        .dropDestination(for: URL.self) { urls, _ in
+            let files = urls.filter(\.isFileURL)
+            guard !files.isEmpty else { return false }
+            app.droppedURLs = files
+            return true
+        } isTargeted: { dropTargeted = $0 }
+        .overlay { if dropTargeted { DropHighlight() } }
+        // Drops on the window or the Dock icon, once the index is loaded and folder access is set up.
+        .onChange(of: ready && app.access.hasHomeAccess && !app.setupPending, initial: true) { processDrops() }
+        .onChange(of: app.droppedURLs) { processDrops() }
+        .alert(Text(app.scanOffer.map { String(localized: "Scan “\($0.item.name)”?") } ?? ""),
+               isPresented: Binding(get: { app.scanOffer != nil }, set: { if !$0 { app.scanOffer = nil } }),
+               presenting: app.scanOffer) { offer in
+            Button(offer.kind == .rescan ? "Scan Now" : "Add and Scan") { app.acceptScanOffer(offer) }
+            Button("Cancel", role: .cancel) { app.scanOffer = nil }
+        } message: { offer in
+            Text(Self.message(for: offer))
+        }
+        .alert(Text(app.dropNotice ?? ""), isPresented: Binding(get: { app.dropNotice != nil }, set: { if !$0 { app.dropNotice = nil } })) {
+            Button("OK") { app.dropNotice = nil }
+        }
+        // A section asked for from outside the window (menu bar panel, notification).
+        .onChange(of: app.pendingSection, initial: true) { _, section in
+            guard let section else { return }
+            selection = section
+            app.pendingSection = nil
+        }
         .sheet(item: Binding(get: { app.cleanup.activePlan }, set: { if $0 == nil { app.cleanup.dismiss() } })) { plan in
             CleanupReviewSheet(plan: plan)
                 .environment(app)
                 .environment(\.byteStyle, app.settings.byteStyle)
+        }
+        .sheet(item: Binding(get: { app.accessNeed }, set: { app.accessNeed = $0 })) { need in
+            AccessNeedSheet(need: need).environment(app)
         }
         .sheet(item: Binding(get: { app.inspectedRecord }, set: { app.inspectedRecord = $0 })) { record in
             FileInfoSheet(record: record)
@@ -145,6 +190,26 @@ struct RootView: View {
         }
     }
 
+    private func processDrops() {
+        guard ready, app.access.hasHomeAccess, !app.setupPending, !app.droppedURLs.isEmpty else { return }
+        let urls = app.droppedURLs
+        app.droppedURLs = []
+        Task { await app.handleDroppedURLs(urls) }
+    }
+
+    static func message(for offer: ScanOffer) -> String {
+        let name = offer.item.name
+        return switch offer.kind {
+        case .addFolder:
+            String(localized: "“\(name)” isn’t in your scan locations yet. PureClean adds it to Settings → Scanning, scans now and then shows it in Storage Explorer. Only names, sizes and dates are read.")
+        case .addVolume:
+            String(localized: "PureClean adds the disk “\(name)” to Settings → Scanning, scans now and then shows it in Storage Explorer. Only names, sizes and dates are read.")
+        case .entireDisk:
+            String(localized: "PureClean switches to scanning the entire startup disk, scans now and then shows it in Storage Explorer. Only names, sizes and dates are read.")
+        case .rescan:
+            String(localized: "“\(name)” is in your scan locations but not in your last scan yet. Scan now to see what’s in it.")
+        }
+    }
 
     @ViewBuilder
     private func detail(for item: SidebarItem) -> some View {
@@ -173,25 +238,21 @@ struct Sidebar: View {
                 .listRowSeparator(.hidden)
                 .selectionDisabled()
                 .padding(.bottom, 6)
-            Section("Storage") {
-                row(.overview)
-                row(.smartClean, badge: smartCleanBadge)
-                row(.explorer)
-            }
-            Section("Applications") {
-                row(.applications)
-                row(.orphans, badge: app.apps.orphansFoundAt != nil && !app.apps.orphans.isEmpty ? "\(app.apps.orphans.count)" : nil)
-            }
-            Section("Tools") {
-                row(.duplicates)
-                row(.developer)
-                row(.performance)
-            }
-            Section("Activity") {
-                row(.history)
+            ForEach(SidebarItem.sections, id: \.items) { section in
+                Section(section.title) {
+                    ForEach(section.items) { item in row(item, badge: badge(for: item)) }
+                }
             }
         }
         .safeAreaInset(edge: .bottom) { ScanStatusFooter().padding(10) }
+    }
+
+    private func badge(for item: SidebarItem) -> String? {
+        switch item {
+        case .smartClean: smartCleanBadge
+        case .orphans: app.apps.orphansFoundAt != nil && !app.apps.orphans.isEmpty ? "\(app.apps.orphans.count)" : nil
+        default: nil
+        }
     }
 
     private var smartCleanBadge: String? {
@@ -275,5 +336,23 @@ struct ScanStatusFooter: View {
         .padding(10)
         .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Shown over the window while a folder or disk is dragged onto it.
+private struct DropHighlight: View {
+    var body: some View {
+        RoundedRectangle(cornerRadius: 14, style: .continuous)
+            .strokeBorder(Color.accentColor, lineWidth: 3)
+            .background(Color.accentColor.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay {
+                Label("Drop a folder or disk to see what’s in it", systemImage: "arrow.down.doc.fill")
+                    .font(.headline)
+                    .padding(.horizontal, 18).padding(.vertical, 10)
+                    .background(.regularMaterial, in: Capsule())
+            }
+            .padding(6)
+            .allowsHitTesting(false)
+            .transition(.opacity)
     }
 }

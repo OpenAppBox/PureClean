@@ -74,11 +74,23 @@ public struct DuplicateFinder: Sendable {
     public var minimumSize: Int64
     public var sampleSize: Int
     public var chunkSize: Int
+    /// How many files are fully hashed at once. `nil`: 3 when every root is on an internal disk,
+    /// otherwise 1 (parallel reads make USB and network disks slower, not faster).
+    public var hashConcurrency: Int?
 
-    public init(minimumSize: Int64 = 1 << 20, sampleSize: Int = 64 * 1024, chunkSize: Int = 1 << 20) {
+    public init(minimumSize: Int64 = 1 << 20, sampleSize: Int = 64 * 1024, chunkSize: Int = 1 << 20, hashConcurrency: Int? = nil) {
         self.minimumSize = minimumSize
         self.sampleSize = sampleSize
         self.chunkSize = chunkSize
+        self.hashConcurrency = hashConcurrency
+    }
+
+    /// The automatic `hashConcurrency` for a search of `roots`.
+    static func automaticConcurrency(roots: [String]) -> Int {
+        let allInternal = !roots.isEmpty && roots.allSatisfy {
+            VolumeInspector.volume(containing: URL(fileURLWithPath: $0))?.isInternal == true
+        }
+        return allInternal ? 3 : 1
     }
 
     struct Candidate {
@@ -138,7 +150,8 @@ public struct DuplicateFinder: Sendable {
             if distinct.count > 1 { sizeGroups.append((size, distinct)) }
         }
 
-        // 3. Sampled fingerprint, then 4. full hash — both streaming and cancellable.
+        // 3. Sampled fingerprint (two small reads per file, one file at a time), then 4. the full
+        // hash of files whose samples match — both streaming and cancellable.
         var groups: [DuplicateGroup] = []
         var bytesHashed: Int64 = 0
         var unreadable = 0
@@ -147,6 +160,9 @@ public struct DuplicateFinder: Sendable {
         // Progress at most ~10 times a second: thousands of small candidates would otherwise post
         // one main-actor update per file.
         var lastReport = Date.distantPast
+        // Files to hash fully; each range is one set of same-size files with matching samples.
+        var jobs: [(size: Int64, file: DuplicateFile)] = []
+        var matchSets: [Range<Int>] = []
         outer: for (size, files) in sizeGroups.sorted(by: { $0.size > $1.size }) {
             var bySample: [String: [DuplicateFile]] = [:]
             for file in files {
@@ -161,22 +177,60 @@ public struct DuplicateFinder: Sendable {
                 bytesHashed += Int64(min(Int64(sampleSize * 2), size))
                 bySample[sample, default: []].append(file)
             }
-            for (_, sampleMatches) in bySample where sampleMatches.count > 1 {
+            for key in bySample.keys.sorted() {
+                guard let sampleMatches = bySample[key], sampleMatches.count > 1 else { continue }
+                let start = jobs.count
+                jobs += sampleMatches.map { (size, $0) }
+                matchSets.append(start..<jobs.count)
+            }
+        }
+
+        if !cancelled, !jobs.isEmpty {
+            // The progress total grows once here: full hashing is the slow part of the search.
+            let counter = ProgressCounter(done: totalCandidates, total: totalCandidates + jobs.count)
+            let width = hashConcurrency ?? Self.automaticConcurrency(roots: roots)
+            let work = jobs
+            let hashes = Self.parallelMap(count: work.count, width: width) { index -> String? in
+                if isCancelled() { return nil }
+                let hash = fullHash(work[index].file.path, isCancelled: isCancelled)
+                if let done = counter.step() {
+                    progress(String(localized: "Comparing contents", bundle: .module), done, counter.total)
+                }
+                return hash
+            }
+            cancelled = isCancelled()
+            for set in matchSets {
                 var byHash: [String: [DuplicateFile]] = [:]
-                for file in sampleMatches {
-                    if isCancelled() { cancelled = true; break outer }
-                    guard let hash = fullHash(file.path, isCancelled: isCancelled) else { unreadable += 1; continue }
-                    bytesHashed += size
-                    byHash[hash, default: []].append(file)
+                for index in set {
+                    // A file whose hash didn't finish because of cancelling isn't "unreadable".
+                    guard let hash = hashes[index] ?? nil else { if !cancelled { unreadable += 1 }; continue }
+                    bytesHashed += work[index].size
+                    byHash[hash, default: []].append(work[index].file)
                 }
                 for (hash, matches) in byHash where matches.count > 1 {
-                    groups.append(DuplicateGroup(sha256: hash, size: size, files: matches))
+                    groups.append(DuplicateGroup(sha256: hash, size: work[set.lowerBound].size, files: matches))
                 }
             }
         }
-        return DuplicateScanResult(groups: groups.sorted { $0.potentialSavings > $1.potentialSavings }, filesConsidered: considered,
+        let ordered = groups.sorted { ($0.potentialSavings, $1.sha256) > ($1.potentialSavings, $0.sha256) }
+        return DuplicateScanResult(groups: ordered, filesConsidered: considered,
                                    bytesHashed: bytesHashed, skippedUnreadable: unreadable, skippedCloudOnly: cloudOnly,
                                    hardLinkSetsIgnored: hardLinkSets, wasCancelled: cancelled)
+    }
+
+    /// Runs `work` for every index below `count` on at most `width` threads at once and returns
+    /// the results in index order.
+    static func parallelMap<T>(count: Int, width: Int, _ work: @Sendable (Int) -> T) -> [T?] {
+        let width = max(1, min(width, count))
+        guard width > 1 else { return (0..<count).map { work($0) } }
+        let state = ParallelState<T>(count: count)
+        DispatchQueue.concurrentPerform(iterations: width) { _ in
+            while let index = state.next() {
+                let result = work(index)
+                state.store(result, at: index)
+            }
+        }
+        return state.results
     }
 
     /// Opens without following symlinks.
@@ -267,5 +321,53 @@ extension CleanupPlanner {
             }
         }
         return (candidates, rejected)
+    }
+}
+
+/// Shared by the workers of `DuplicateFinder.parallelMap`.
+private final class ParallelState<T>: @unchecked Sendable {
+    private let lock = NSLock()
+    private let count: Int
+    private var nextIndex = 0
+    private var stored: [T?]
+
+    init(count: Int) {
+        self.count = count
+        stored = Array(repeating: nil, count: count)
+    }
+
+    func next() -> Int? {
+        lock.withLock {
+            guard nextIndex < count else { return nil }
+            defer { nextIndex += 1 }
+            return nextIndex
+        }
+    }
+
+    func store(_ value: T, at index: Int) { lock.withLock { stored[index] = value } }
+    var results: [T?] { lock.withLock { stored } }
+}
+
+/// Counts finished files across threads and says when to report (at most ~10 times a second,
+/// and always at the end).
+private final class ProgressCounter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var done: Int
+    private var lastReport = Date.distantPast
+    let total: Int
+
+    init(done: Int, total: Int) {
+        self.done = done
+        self.total = total
+    }
+
+    func step() -> Int? {
+        lock.withLock {
+            done += 1
+            let now = Date()
+            guard done == total || now.timeIntervalSince(lastReport) >= 0.1 else { return nil }
+            lastReport = now
+            return done
+        }
     }
 }

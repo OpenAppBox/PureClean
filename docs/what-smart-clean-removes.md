@@ -54,7 +54,7 @@ app simply builds them again.
 | What | | What happens afterwards |
 |---|---|---|
 | Disk images and installer packages in Downloads older than a month | ➕ | Apps installed from them keep working; you'd download the installer again to reinstall. |
-| Leftovers of apps you already deleted ("Likely") | ➕ | Nothing — the app they belonged to is gone. Uncertain leftovers stay in Orphaned Remnants for you to review. |
+| Leftovers of apps you already deleted ("Likely") | ➕ | Nothing — the app they belonged to is gone. Uncertain leftovers stay in Leftovers for you to review. |
 
 ---
 

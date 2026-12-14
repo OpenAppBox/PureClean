@@ -71,7 +71,7 @@ Open Smart Clean and the work is done. PureClean checks 25 carefully reviewed ru
 only what your Mac recreates on its own: app and browser caches, caches of apps like code editors and
 chat apps, downloaded app updates, developer tool caches, and logs nobody has touched in a month.
 
-- **One total, one button.** Press Review & Clean, look over the list, confirm. That's it.
+- **One total, one button.** Press Review & Clean: caches and logs are grouped by kind, every item one click away. Move them to the Trash — and press Undo if you change your mind.
 - **Apps you're using are respected.** Their caches are held back until you quit those apps — then PureClean adds them by itself.
 - **Free up more, one tap at a time.** Unused developer data, installers older than a month and leftovers of deleted apps, each explained in one line.
 - **Never chosen for you:** anything personal, anything that might matter, anything PureClean isn't sure about.
@@ -81,8 +81,9 @@ chat apps, downloaded app updates, developer tool caches, and logs nobody has to
 <img src="docs/screenshots/01-overview.png" width="880" alt="PureClean Overview with a storage ring, categories and the amount ready to clean">
 
 How full is your disk, what's taking the space, and how much can you free right now? An interactive
-storage ring answers all three, and shows what changed since your last scan. Scan your home folder or
-your **entire disk** — the choice is right next to the Scan button.
+storage ring answers all three, with one button to clean. **What grew** names the folders behind a
+change since your last scan, a week or a month ago. Scan your home folder or your **entire disk** —
+the choice is right next to the Scan button. The full breakdown is one click away under Details.
 
 ### Applications — see what every app really costs you
 
@@ -93,7 +94,7 @@ Apps hide gigabytes in caches, settings and support folders. PureClean shows eac
 uninstall them together, completely. Keep your personal data for a reinstall if you like, or clear
 just an app's caches.
 
-### Orphaned Remnants — leftovers of apps you already deleted
+### Leftovers — what deleted apps left behind
 
 <img src="docs/screenshots/08-orphaned-remnants.png" width="880" alt="Leftovers grouped by deleted app, with Likely and Needs Review labels">
 
@@ -115,9 +116,11 @@ Trash — the map updates instantly, no rescan needed.
 | | |
 |---|---|
 | **Duplicates** | Byte-identical files, compared by size, fingerprint and SHA-256. Preview each copy, keep the one you want — one copy is always kept. |
-| **Developer Storage** | Xcode data, simulators, npm, Homebrew, CocoaPods, Gradle, Cargo, pip and project `node_modules` — measured, explained, and selectable by age. |
+| **Developer Storage** | Xcode data and simulators, Android emulators and SDK, npm, Homebrew, CocoaPods, Gradle, Maven, Cargo, Go, pip, Flutter, Bun, Deno, JetBrains caches, Ollama and LM Studio models, and project folders such as `node_modules`, Rust `target`, Python venvs and SwiftPM `.build` — measured, explained, and selectable by age. |
 | **Performance** | Memory, CPU, disk and thermal state straight from macOS, with health checks that show their evidence. No "RAM boosters". |
 | **History & Put Back** | Every cleanup is recorded on your Mac before anything moves. Put items back one by one, or a whole cleanup at once. |
+| **Drop to explore** | Drop a folder or disk on the window or the Dock icon to see what's inside. |
+| **Menu bar & alerts** | Optional: your free space in the menu bar, open at login, and a warning when space runs low. All off until you turn them on. |
 
 ---
 
@@ -128,7 +131,7 @@ Trash — the map updates instantly, no rescan needed.
 - ❌ Delete anything without showing you first
 - ❌ Permanently delete files — everything goes to the Trash
 - ❌ Empty your Trash
-- ❌ Run in the background, nag you with notifications or start at login
+- ❌ Run in the background, notify you or start at login — unless you turn that on yourself
 - ❌ Send your file names, app list or anything else off your Mac
 - ❌ Show ads, ask for an account or ask for your administrator password
 - ❌ Claim to "boost" your Mac or "clean" your RAM
@@ -177,8 +180,9 @@ fully right to left. PureClean follows your Mac's language, or you can pick one 
 
 **Requirements:** macOS 14 Sonoma or later · Apple silicon or Intel · Full Disk Access is optional
 (without it, protected locations are clearly listed instead of measured). PureClean runs in Apple's
-App Sandbox and reads only what you allow in a standard macOS panel: your home folder, and
-Macintosh HD the first time you scan the entire disk.
+App Sandbox and reads only what you allow in a standard macOS panel: your Mac's disk, asked once
+(or only your home folder, if you prefer), plus any drive or folder you add. Settings → Permissions
+lists them all.
 
 ---
 
@@ -187,15 +191,15 @@ Macintosh HD the first time you scan the entire disk.
 <details>
 <summary><b>Is PureClean safe?</b></summary>
 
-Yes. PureClean never deletes anything on its own. Every cleanup shows each item and why it's
-proposed, asks for your confirmation and moves items to the Trash, where you can restore them.
+Yes. PureClean never deletes anything on its own. Every cleanup shows you what it proposes and why,
+waits for you, and moves items to the Trash, where you can restore them.
 </details>
 
 <details>
 <summary><b>I'm not technical. Do I need to understand caches?</b></summary>
 
 No. Open Smart Clean: it has already chosen only what your Mac recreates by itself. Look at the
-total, press Review & Clean, confirm.
+total, press Review & Clean, then Move to Trash.
 </details>
 
 <details>
@@ -208,8 +212,8 @@ personal files are never chosen for you.
 <details>
 <summary><b>Can I undo a cleanup?</b></summary>
 
-Yes. Everything goes to the Trash first. Put items back from PureClean's History, or with Finder's
-Put Back. Space is freed for good only when you empty the Trash yourself.
+Yes. Everything goes to the Trash first. Press Undo right after a cleanup, put items back later from
+PureClean's History, or use Finder's Put Back. Space is freed for good only when you empty the Trash yourself.
 </details>
 
 <details>

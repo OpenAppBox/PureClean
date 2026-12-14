@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Observation
 import PureCleanKit
@@ -8,7 +9,10 @@ import PureCleanKit
 final class AppModel {
     let settings: AppSettings
     /// Folder grants (App Sandbox); every check passes in unsigned builds, which run unsandboxed.
-    let access: FolderAccess
+    /// Folder grants (App Sandbox). A `var` so hosted tests can use a sandboxed stand-in.
+    var access: FolderAccess
+    /// Full Disk Access status, refreshed when PureClean becomes active.
+    let privacy = PrivacyAccess()
     let databaseURL: URL
     private(set) var store: LocalStore?
     var startupError: String?
@@ -27,6 +31,33 @@ final class AppModel {
     let performance: PerformanceModel
     /// The yearly subscription; required only in Mac App Store copies.
     let subscription: SubscriptionModel
+    /// Free space on the startup disk (menu bar item, low-space warning).
+    let diskSpace: DiskSpaceMonitor
+
+    /// The section the main window shows next time it appears (menu bar panel, notifications).
+    var pendingSection: SidebarItem?
+    /// Folders, disks or files dropped on the window or the Dock icon, waiting for the main window
+    /// to be ready (after launch, the subscribe screen or folder access).
+    var droppedURLs: [URL] = []
+    /// A dropped folder or disk the last scan doesn't show: asks whether to scan it.
+    var scanOffer: ScanOffer?
+    /// Why a drop shows nothing (a file outside the last scan, an excluded folder…).
+    var dropNotice: String?
+    /// Access an action is waiting for (shown as one sheet instead of an Open panel mid-task).
+    var accessNeed: AccessNeed?
+    /// The setup screen (disk access, Full Disk Access) stays until the user continues. Shown at
+    /// a launch without access; 1.0 users who already granted their home folder never see it.
+    var setupPending = false
+    /// The dropped folder to open in Storage Explorer when the scan it started finishes.
+    @ObservationIgnored var explorerPathAfterScan: String?
+    /// The History tab to show (the Overview's "See All Changes" opens Changes).
+    var historyTab = HistoryView.Tab.cleanups
+    /// Opens (or brings forward) the main window; captured from a SwiftUI view's environment.
+    @ObservationIgnored var openMainWindow: (() -> Void)?
+    /// macOS started PureClean as a login item: it stays in the menu bar without opening a window.
+    @ObservationIgnored var launchedAtLogin = false
+    /// Whether the main window is open.
+    private(set) var mainWindowIsOpen = false
 
     /// `true` when the process hosts unit tests: uses a temporary database and never touches the
     /// user's real PureClean data.
@@ -39,6 +70,7 @@ final class AppModel {
 
     init() {
         isHostingTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+        let defaults: UserDefaults
         #if DEBUG
         isDemo = DemoContent.isRequested
         #else
@@ -46,7 +78,7 @@ final class AppModel {
         #endif
         if isDemo {
             #if DEBUG
-            let defaults = UserDefaults(suiteName: "com.openappbox.PureMac.demo") ?? .standard
+            defaults = UserDefaults(suiteName: "com.openappbox.PureMac.demo") ?? .standard
             settings = AppSettings(defaults: defaults)
             settings.hasCompletedOnboarding = true
             settings.scanEntireDataVolume = true   // matches the demo's whole-disk scan
@@ -60,11 +92,12 @@ final class AppModel {
             // preferences file behind for each run.
             let suite = "com.openappbox.PureMac.tests"
             UserDefaults.standard.removePersistentDomain(forName: suite)
-            let defaults = UserDefaults(suiteName: suite) ?? .standard
+            defaults = UserDefaults(suiteName: suite) ?? .standard
             settings = AppSettings(defaults: defaults)
             access = FolderAccess(defaults: defaults, isRequired: false)
             databaseURL = FileManager.default.temporaryDirectory.appendingPathComponent("PureCleanHostedTests-\(UUID().uuidString).sqlite")
         } else {
+            defaults = .standard
             settings = AppSettings()
             access = FolderAccess()
             #if DEBUG
@@ -87,6 +120,7 @@ final class AppModel {
         developer = DeveloperModel()
         performance = PerformanceModel()
         subscription = SubscriptionModel(required: !isHostingTests && !isDemo && StoreOrigin.requiresSubscription)
+        diskSpace = DiskSpaceMonitor(settings: settings, defaults: defaults)
 
         do {
             let store = try LocalStore(url: databaseURL)
@@ -106,6 +140,51 @@ final class AppModel {
         duplicates.attach(app: self)
         developer.attach(app: self)
         subscription.start()
+        setupPending = access.isRequired && !access.hasHomeAccess
+        #if DEBUG
+        // `-PureCleanShowSetup YES`: show the setup screen anyway (screenshots, checks).
+        if UserDefaults.standard.bool(forKey: "PureCleanShowSetup") { setupPending = true }
+        #endif
+        privacy.start(homeGranted: { [weak self] in self?.access.hasHomeAccess ?? false })
+        if !isHostingTests { diskSpace.start() }
+    }
+
+    /// Shows the main window, optionally on a section, and brings PureClean (and its Dock icon)
+    /// forward. Used by the menu bar panel, notifications and Dock drops.
+    func showMain(section: SidebarItem? = nil) {
+        if let section { pendingSection = section }
+        NSApp.setActivationPolicy(.regular)
+        NSApp.activate()
+        openMainWindow?()
+    }
+
+    func mainWindowDidAppear() {
+        mainWindowIsOpen = true
+        NSApp.setActivationPolicy(.regular)
+    }
+
+    /// Living in the menu bar, PureClean has no Dock icon while its window is closed.
+    func mainWindowDidDisappear() {
+        mainWindowIsOpen = false
+        if settings.showMenuBarItem { NSApp.setActivationPolicy(.accessory) }
+    }
+
+    /// Turns the menu bar item on or off (Settings, or dragging it out of the menu bar). Turned off
+    /// with the window closed, PureClean would be unreachable, so the window opens.
+    func setMenuBarItem(_ shown: Bool) {
+        guard settings.showMenuBarItem != shown else { return }
+        settings.showMenuBarItem = shown
+        if !shown {
+            NSApp.setActivationPolicy(.regular)
+            if !mainWindowIsOpen { showMain() }
+        }
+    }
+
+    /// The first appearance of the main window after a login launch: PureClean stays in the menu bar.
+    func shouldHideWindowAfterLoginLaunch() -> Bool {
+        guard launchedAtLogin else { return false }
+        launchedAtLogin = false
+        return settings.showMenuBarItem
     }
 
     /// Refreshes every view of the filesystem after a cleanup or restore.
@@ -122,6 +201,18 @@ final class AppModel {
             await developer.load()
         }
         await scan.reload()
+        diskSpace.refresh()
+    }
+
+    /// After Undo put a cleanup's items back (the index and History are already updated).
+    func refreshAfterUndo() async {
+        if smartClean.evaluation != nil { await smartClean.analyze() }
+        await apps.refreshAfterCleanup()
+        if developer.loadedAt != nil {
+            developer.selection = []
+            await developer.load()
+        }
+        diskSpace.refresh()
     }
 
     /// Applies removals or a Put Back to the latest browsable scan index and refreshes the Explorer.

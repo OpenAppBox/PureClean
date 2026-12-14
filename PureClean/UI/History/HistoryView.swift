@@ -2,26 +2,32 @@ import PureCleanKit
 import SwiftUI
 
 struct HistoryView: View {
+    enum Tab: Hashable { case cleanups, scans, changes }
+
     @Environment(AppModel.self) private var app
     @Environment(\.byteStyle) private var byteStyle
-    @State private var tab = 0
 
     var body: some View {
         ScreenScaffold(item: .history, scrolls: false) {
             ModuleHeader(item: .history, subtitle: "Every cleanup and scan, stored only on this Mac. Put items back from the Trash.") {
-                Picker("History", selection: $tab) {
-                    Text("Cleanups").tag(0)
-                    Text("Scans").tag(1)
+                Picker("History", selection: Binding(get: { app.historyTab }, set: { app.historyTab = $0 })) {
+                    Text("Cleanups").tag(Tab.cleanups)
+                    Text("Scans").tag(Tab.scans)
+                    Text("Changes").tag(Tab.changes)
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
-                .frame(width: 200)
+                .frame(width: 300)
             }
             .entrance()
-            if tab == 0, !app.history.operations.isEmpty { summary.entrance(0.03) }
+            if app.historyTab == .cleanups, !app.history.operations.isEmpty { summary.entrance(0.03) }
             GlassCard(padding: 0) {
                 Group {
-                    if tab == 0 { cleanups } else { ScanHistoryView() }
+                    switch app.historyTab {
+                    case .cleanups: cleanups
+                    case .scans: ScanHistoryView()
+                    case .changes: ChangesView()
+                    }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }

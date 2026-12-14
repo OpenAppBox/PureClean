@@ -65,7 +65,7 @@ struct OrphansView: View {
                 app.cleanup.present(CleanupPlanner.plan(mode: .orphanRemoval, title: String(localized: "Orphaned remnants"), selected: candidates))
             }
         }
-        .navigationTitle("Orphaned Remnants")
+        .navigationTitle("Leftovers")
         .task { if model.orphansFoundAt == nil && !model.isFindingOrphans { await model.findOrphans() } }
     }
 

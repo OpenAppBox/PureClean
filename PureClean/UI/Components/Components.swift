@@ -261,3 +261,30 @@ extension View {
         }
     }
 }
+
+/// A Details section that remembers whether it was left open. Until it is opened or closed by
+/// hand, it follows Settings → General → Show details.
+struct DetailsDisclosure<Content: View>: View {
+    @Environment(AppModel.self) private var app
+    @AppStorage private var stored: Bool?
+    private let title: LocalizedStringKey
+    private let content: Content
+
+    init(_ title: LocalizedStringKey, key: String, @ViewBuilder content: () -> Content) {
+        _stored = AppStorage(key)
+        self.title = title
+        self.content = content()
+    }
+
+    var body: some View {
+        DisclosureGroup(isExpanded: Binding(
+            get: { Self.isExpanded(stored: stored, showDetails: app.settings.showDetails) },
+            set: { stored = $0 })) {
+            content.padding(.top, 10)
+        } label: {
+            Text(title).font(.callout.weight(.semibold)).foregroundStyle(.secondary)
+        }
+    }
+
+    nonisolated static func isExpanded(stored: Bool?, showDetails: Bool) -> Bool { stored ?? showDetails }
+}

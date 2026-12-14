@@ -39,7 +39,9 @@ final class ScanModel {
     private(set) var issueCounts: [ScanIssueKind: Int] = [:]
     private(set) var startupVolume: VolumeInfo?
     private(set) var scannedVolumes: [VolumeInfo] = []
-    private(set) var changes: [(path: String, previous: Int64, current: Int64)] = []
+    /// "What grew" for the period chosen in Settings, and for the past week (menu bar panel).
+    private(set) var growth: GrowthReport?
+    private(set) var weekGrowth: GrowthReport?
     /// Two-level map (root's children and grandchildren) for the Overview sunburst.
     private(set) var mapNodes: [SunburstNode] = []
     private(set) var mapRoot: FileRecord?
@@ -65,22 +67,15 @@ final class ScanModel {
     func start() {
         guard phase == .idle, let app, app.store != nil else { return }
         let roots = app.settings.scanRoots
-        // In the App Sandbox every root needs a folder grant (asked once, remembered). A whole-disk
-        // scan needs the startup disk itself, picked at the top of the Open panel.
-        for root in roots where !app.access.hasAccess(to: root.path) {
-            let granted: Bool
-            let name: String
-            if root.kind == .dataVolume {
-                name = startupDiskName
-                granted = app.access.request("/", message: String(localized: "To scan the entire disk, choose “\(name)” and click Allow Access. Only names, sizes and dates are read."))
-            } else {
-                name = FileManager.default.displayName(atPath: root.path)
-                granted = app.access.request(root.path, message: String(localized: "Choose “\(name)” so PureClean can measure it. Only names, sizes and dates are read."))
-            }
-            guard granted else {
-                errorMessage = String(localized: "PureClean can’t scan “\(name)” without access to it.")
-                return
-            }
+        // In the App Sandbox every root needs a grant (asked once, remembered). Anything on the
+        // startup disk is covered by one grant for the whole disk; folders on other disks by their own.
+        let missing = roots.filter { !app.access.hasAccess(to: $0.path) }
+        if let root = missing.first {
+            let purpose = root.kind == .dataVolume
+                ? String(localized: "Needed to scan the entire disk.")
+                : String(localized: "Needed to scan “\(FileManager.default.displayName(atPath: root.path))”.")
+            _ = app.ensureAccess(to: missing.map(\.path), purpose: purpose) { [weak self] in self?.start() }
+            return
         }
         phase = .scanning
         progress = ScanProgress()
@@ -91,6 +86,7 @@ final class ScanModel {
         let threshold = Int64(app.settings.smallFileThresholdKB) * 1024
         let scanner = StorageScanner(databaseURL: app.databaseURL)
         task = Task {
+            var completed = false
             let excluded = (try? await app.store?.exclusions(scope: .scan).map(\.path)) ?? []
             let config = ScanConfiguration(roots: roots, excludedPaths: excluded, smallFileThreshold: threshold)
             do {
@@ -102,13 +98,16 @@ final class ScanModel {
                 }
                 if session.status == .cancelled { self.errorMessage = nil }
                 if session.status == .completed { self.justFinished = session }
+                completed = session.status == .completed
                 try? await app.store?.pruneIndexes(keep: 2)
             } catch {
                 self.errorMessage = String(localized: "The scan stopped because of an error: \(error.localizedDescription)")
             }
             self.phase = .idle
             await self.reload()
+            app.diskSpace.refresh()
             await app.explorer.sessionDidChange()
+            if completed { await app.openDroppedFolderAfterScan() } else { app.explorerPathAfterScan = nil }
         }
     }
 
@@ -171,6 +170,15 @@ final class ScanModel {
         task?.cancel()
     }
 
+    /// Re-reads "What grew" (after a scan or cleanup, or when the period changes). A failure leaves
+    /// the card hidden rather than the whole page in error.
+    func reloadGrowth() async {
+        guard let app, let store = app.store else { return }
+        let period = app.settings.growthPeriod
+        growth = try? await store.growthReport(period: period)
+        weekGrowth = period == .week ? growth : try? await store.growthReport(period: .week)
+    }
+
     func reload() async {
         startupVolume = VolumeInspector.volume(containing: URL(fileURLWithPath: "/"))
         #if DEBUG
@@ -197,7 +205,7 @@ final class ScanModel {
                     return q
                 }())
                 issueCounts = try await store.issueCounts(sessionID: session.id)
-                changes = try await store.topLevelChanges(limit: 8)
+                await reloadGrowth()
                 scannedVolumes = uniqueVolumes(for: session.roots)
                 let roots = try await store.roots(sessionID: session.id)
                 mapRoot = roots.first
@@ -213,7 +221,8 @@ final class ScanModel {
                 oldLargeFiles = []
                 scansOnlyStartupVolume = false
                 issueCounts = [:]
-                changes = []
+                growth = nil
+                weekGrowth = nil
                 scannedVolumes = []
             }
         } catch {

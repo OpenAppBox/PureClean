@@ -31,15 +31,23 @@ public actor CleanupExecutor {
     private let store: LocalStore?
     private let remover: any FileRemover
     private let running: any RunningAppChecking
+    private let now: @Sendable () -> Date
     private var policy: SafetyPolicy
     private var busy = false
 
+    /// How long one look at the running apps is reused within a run. An app launched during a
+    /// cleanup is still noticed this soon, while a plan of thousands of items asks the system only
+    /// a few times instead of twice per item.
+    static let runningAppsMaxAge: TimeInterval = 2
+
     public init(store: LocalStore?, remover: any FileRemover = SystemTrashRemover(), policy: SafetyPolicy,
-                running: any RunningAppChecking = WorkspaceRunningAppChecker()) {
+                running: any RunningAppChecking = WorkspaceRunningAppChecker(),
+                now: @escaping @Sendable () -> Date = { Date() }) {
         self.store = store
         self.remover = remover
         self.policy = policy
         self.running = running
+        self.now = now
     }
 
     public func update(policy: SafetyPolicy) { self.policy = policy }
@@ -73,6 +81,7 @@ public actor CleanupExecutor {
         var outcomes: [CleanupItemOutcome] = []
         var cancelled = false
         var journalProblem: String?
+        var runningApps: (checkedAt: Date, ids: Set<String>, paths: Set<String>)?
 
         for (index, item) in plan.items.enumerated() {
             progress(index, plan.items.count)
@@ -85,8 +94,19 @@ public actor CleanupExecutor {
                 outcome = CleanupItemOutcome(path: item.path, status: .skipped, allocatedSize: item.allocatedSize,
                                              logicalSize: item.logicalSize, message: String(localized: "Cancelled before this item.", bundle: .module))
             } else {
-                let runningIDs = await running.runningBundleIdentifiers()
-                let runningPaths = await running.runningBundlePaths()
+                var runningIDs: Set<String> = []
+                var runningPaths: Set<String> = []
+                if Preflight.needsRunningApps(item) {
+                    let checkTime = now()
+                    if let last = runningApps, checkTime >= last.checkedAt,
+                       checkTime.timeIntervalSince(last.checkedAt) < Self.runningAppsMaxAge {
+                        (runningIDs, runningPaths) = (last.ids, last.paths)
+                    } else {
+                        runningIDs = await running.runningBundleIdentifiers()
+                        runningPaths = await running.runningBundlePaths()
+                        runningApps = (checkTime, runningIDs, runningPaths)
+                    }
+                }
                 switch preflight.check(item, runningIdentifiers: runningIDs, runningPaths: runningPaths) {
                 case .skip(let reason):
                     outcome = CleanupItemOutcome(path: item.path, status: .skipped, allocatedSize: item.allocatedSize,
@@ -95,7 +115,10 @@ public actor CleanupExecutor {
                     outcome = move(item)
                 }
             }
-            outcomes.append(outcome)
+            var recorded = outcome
+            recorded.recordID = journal.itemIDs[index]
+            if outcome.status == .movedToTrash { recorded.identity = item.identity }
+            outcomes.append(recorded)
             // Items skipped after a journal failure stay "pending" in the database (it is failing);
             // History explains that state.
             guard journalProblem == nil else { continue }
@@ -131,23 +154,23 @@ public actor CleanupExecutor {
             return CleanupItemOutcome(path: item.path, status: .movedToTrash, trashPath: destination,
                                       allocatedSize: item.allocatedSize, logicalSize: item.logicalSize, message: message)
         } catch {
+            let (message, protection) = Self.explain(error, item: item)
             return CleanupItemOutcome(path: item.path, status: .failed, allocatedSize: item.allocatedSize,
-                                      logicalSize: item.logicalSize, message: Self.explain(error, item: item))
+                                      logicalSize: item.logicalSize, message: message, protection: protection)
         }
     }
 
-    static func explain(_ error: Error, item: CleanupCandidate) -> String {
-        let ns = error as NSError
-        let permission = (ns.domain == NSCocoaErrorDomain && (ns.code == NSFileWriteNoPermissionError || ns.code == NSFileReadNoPermissionError))
-            || (ns.domain == NSPOSIXErrorDomain && (ns.code == Int(EACCES) || ns.code == Int(EPERM)))
-            || ((ns.userInfo[NSUnderlyingErrorKey] as? NSError).map { $0.domain == NSPOSIXErrorDomain && ($0.code == Int(EACCES) || $0.code == Int(EPERM)) } ?? false)
-        if permission {
-            if item.source.safetyIntent == .appBundleRemoval {
-                return String(localized: "macOS did not allow PureClean to move this app. It may be owned by the system or protected by “App Management”. Allow PureClean under Privacy & Security → App Management, or drag the app to the Trash in Finder.", bundle: .module)
-            }
-            return String(localized: "Permission denied. PureClean does not request administrator rights; you can move it in Finder instead.", bundle: .module)
+    /// Why a move failed, in words, and which protection refused it. Preflight already confirmed the
+    /// item lies in a folder PureClean may change, so `EPERM` here is macOS privacy protection.
+    static func explain(_ error: Error, item: CleanupCandidate) -> (message: String, protection: ProtectionKind?) {
+        guard let kind = ProtectionKind.classify(error, insideGrant: true) else { return ((error as NSError).localizedDescription, nil) }
+        if item.source.safetyIntent == .appBundleRemoval {
+            return (String(localized: "macOS did not allow PureClean to move this app. It may be owned by the system or protected by “App Management”. Allow PureClean under Privacy & Security → App Management, or drag the app to the Trash in Finder.", bundle: .module), .appManagement)
         }
-        return ns.localizedDescription
+        if kind == .privacy {
+            return (String(localized: "macOS privacy protection blocked this. Allow Full Disk Access for PureClean in System Settings → Privacy & Security, then try again.", bundle: .module), .privacy)
+        }
+        return (String(localized: "Permission denied. PureClean does not request administrator rights; you can move it in Finder instead.", bundle: .module), kind)
     }
 
     // MARK: Restore

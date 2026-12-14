@@ -5,7 +5,7 @@ import PureCleanKit
 /// Developer storage locations and simulators (inspect).
 @Observable
 final class DeveloperModel {
-    /// Every location on the page, including project node_modules folders from the last scan.
+    /// Every location on the page, including project folders (node_modules, build output) from the last scan.
     private(set) var items: [DeveloperItem] = [] { didSet { rebuildSizes() } }
     private(set) var simulators: SimulatorSummary?
     private(set) var isLoading = false
@@ -16,9 +16,10 @@ final class DeveloperModel {
     /// Sizes of every selectable path on the page (rebuilt once per load).
     private(set) var selectableSizes: [String: Int64] = [:]
 
-    static let nodeModulesID = "projects.node_modules"
-    /// Locations whose contents are already counted by another location (~/.cache holds the Hugging Face cache).
+    /// Grab-bag locations never chosen first or used to scale the list's bars (~/.cache holds many tools' caches).
     static let overlappingIDs: Set<String> = ["ml.xdg"]
+
+    static func projectItemID(_ kind: ProjectFolderKind) -> String { "projects." + kind.rawValue }
 
     @ObservationIgnored private weak var app: AppModel?
 
@@ -30,13 +31,17 @@ final class DeveloperModel {
         var found = await DeveloperStorageInspector().inspect()
         // The App Sandbox can't run `simctl`, so simulators are counted from CoreSimulator's files.
         simulators = await Task.detached(priority: .utility) { DeveloperStorageInspector.simulatorSummaryFromFiles() }.value
-        var nodeModules: [FileRecord] = []
+        var projectFolders: [ProjectFolderKind: [FileRecord]] = [:]
         if let store = app?.store, let session = try? await store.latestBrowsableSession() {
-            // Only top-level node_modules folders of projects (never nested ones), from the latest scan.
-            nodeModules = ((try? await store.search(sessionID: session.id, text: "node_modules", limit: 300)) ?? [])
-                .filter { $0.name == "node_modules" && $0.isContainer && !Self.hasNodeModulesAncestor($0.path) }
+            // Found by name in the latest scan, confirmed by each tool's own file on disk. Folders inside
+            // the locations above (DerivedData's package checkouts, the Cargo registry) are theirs.
+            let records = (try? await store.directories(sessionID: session.id, named: ProjectFolderKind.allNames)) ?? []
+            let roots = found.compactMap(\.path)
+            projectFolders = await Task.detached(priority: .utility) {
+                ProjectFolderFinder.classify(records, excludedRoots: roots)
+            }.value
         }
-        found += Self.syntheticItems(nodeModules: nodeModules)
+        found += Self.projectItems(projectFolders)
         items = found
         if selectedItemID == nil || !items.contains(where: { $0.id == selectedItemID }) {
             selectedItemID = largestItem?.id
@@ -46,10 +51,10 @@ final class DeveloperModel {
     }
 
     #if DEBUG
-    func _demoSet(items: [DeveloperItem], simulators: SimulatorSummary?, nodeModules: [FileRecord]) {
+    func _demoSet(items: [DeveloperItem], simulators: SimulatorSummary?, projectFolders: [ProjectFolderKind: [FileRecord]]) {
         guard app?.isDemo == true else { return }
         self.simulators = simulators
-        self.items = items + Self.syntheticItems(nodeModules: nodeModules)
+        self.items = items + Self.projectItems(projectFolders)
         selectedItemID = largestItem?.id
         loadedAt = Date()
     }
@@ -60,11 +65,11 @@ final class DeveloperModel {
     }
     #endif
 
-    /// node_modules folders become one "Project Dependencies" location.
-    private static func syntheticItems(nodeModules: [FileRecord]) -> [DeveloperItem] {
-        var extra: [DeveloperItem] = []
-        if !nodeModules.isEmpty {
-            let children = nodeModules.map { record in
+    /// Each kind of project folder becomes one location, its folders the children.
+    static func projectItems(_ folders: [ProjectFolderKind: [FileRecord]]) -> [DeveloperItem] {
+        ProjectFolderKind.allCases.compactMap { kind in
+            guard let records = folders[kind], !records.isEmpty else { return nil }
+            let children = records.map { record in
                 var size = SizeSummary()
                 size.allocatedSize = record.allocatedSize
                 size.logicalSize = record.logicalSize
@@ -76,18 +81,38 @@ final class DeveloperModel {
             var total = SizeSummary()
             total.allocatedSize = children.reduce(0) { $0 + $1.size.allocatedSize }
             total.logicalSize = children.reduce(0) { $0 + $1.size.logicalSize }
-            extra.append(DeveloperItem(
-                id: nodeModulesID, group: .projects, title: String(localized: "node_modules folders"),
-                detail: String(localized: "Packages installed into each JavaScript project, found by your last scan. A project needs them to run or build."),
-                path: nil, size: total, risk: .review,
-                warning: String(localized: "Remove a project’s node_modules only if you can reinstall its dependencies (npm install) — for example, for projects you no longer work on."),
-                handling: .selectChildren, children: children, toolCommandHint: "npm install"))
+            let text = Self.text(for: kind)
+            return DeveloperItem(id: projectItemID(kind), group: .projects, title: text.title, detail: text.detail,
+                                 path: nil, size: total, risk: .review, warning: text.warning,
+                                 handling: .selectChildren, children: children, toolCommandHint: text.hint)
         }
-        return extra
     }
 
-    static func hasNodeModulesAncestor(_ path: String) -> Bool {
-        (path as NSString).deletingLastPathComponent.split(separator: "/").contains("node_modules")
+    private static func text(for kind: ProjectFolderKind) -> (title: String, detail: String, warning: String?, hint: String?) {
+        switch kind {
+        case .nodeModules:
+            (String(localized: "node_modules folders"),
+             String(localized: "Packages installed into each JavaScript project, found by your last scan. A project needs them to run or build."),
+             String(localized: "Remove a project’s node_modules only if you can reinstall its dependencies (npm install) — for example, for projects you no longer work on."),
+             "npm install")
+        case .rustTarget:
+            (String(localized: "Rust build folders"),
+             String(localized: "The target folder of each Rust project, found by your last scan. Cargo creates it again on the next build, which then takes longer."),
+             nil, "cargo clean")
+        case .pythonVenv:
+            (String(localized: "Python virtual environments"),
+             String(localized: "The .venv or venv folder of each Python project, with the packages installed into it, found by your last scan."),
+             String(localized: "A removed environment has to be created again and its packages reinstalled, for example with pip install -r requirements.txt."),
+             nil)
+        case .cocoaPods:
+            (String(localized: "CocoaPods Pods folders"),
+             String(localized: "Pods installed into each Xcode project, found by your last scan. Running pod install puts them back."),
+             nil, "pod install")
+        case .swiftPMBuild:
+            (String(localized: "Swift package build folders"),
+             String(localized: "The .build folder of each Swift package, found by your last scan. Swift creates it again on the next build, which then takes longer."),
+             nil, "swift package clean")
+        }
     }
 
     // MARK: Derived
@@ -104,10 +129,21 @@ final class DeveloperModel {
         return (actionable.isEmpty ? candidates : actionable).max { ($0.size?.allocatedSize ?? 0) < ($1.size?.allocatedSize ?? 0) }
     }
 
-    /// Total per group, largest first; overlapping locations are not counted twice.
+    /// Locations inside another listed location (the Hugging Face cache inside ~/.cache): their
+    /// bytes are already in the outer one.
+    var nestedIDs: Set<String> {
+        let paths = items.compactMap(\.path)
+        return Set(items.filter { item in
+            guard let path = item.path else { return false }
+            return paths.contains { PathTools.isStrictlyInside(path, $0) }
+        }.map(\.id))
+    }
+
+    /// Total per group, largest first; nested locations are not counted twice.
     var groupTotals: [(group: DeveloperItem.Group, bytes: Int64)] {
         var totals: [DeveloperItem.Group: Int64] = [:]
-        for item in items where !Self.overlappingIDs.contains(item.id) {
+        let nested = nestedIDs
+        for item in items where !nested.contains(item.id) {
             totals[item.group, default: 0] += item.size?.allocatedSize ?? 0
         }
         return totals.filter { $0.value > 0 }.map { ($0.key, $0.value) }.sorted { $0.1 > $1.1 }
@@ -116,8 +152,11 @@ final class DeveloperModel {
     private func rebuildSizes() {
         var sizes: [String: Int64] = [:]
         for item in items {
-            if case .selectItem = item.handling, let path = item.path { sizes[path] = item.size?.allocatedSize ?? 0 }
-            for child in item.children { sizes[child.path] = child.size.allocatedSize }
+            switch item.handling {
+            case .selectItem: if let path = item.path { sizes[path] = item.size?.allocatedSize ?? 0 }
+            case .selectChildren: for child in item.children { sizes[child.path] = child.size.allocatedSize }
+            case .inspectOnly: break
+            }
         }
         selectableSizes = sizes
     }

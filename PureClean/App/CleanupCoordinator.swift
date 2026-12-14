@@ -16,6 +16,9 @@ final class CleanupCoordinator {
     private(set) var stage: Stage = .review
     /// Items the planner refused (shown in the review so nothing disappears silently).
     private(set) var rejected: [(path: String, reason: String)] = []
+    /// The result's Undo: running, then what it put back (nil until used).
+    private(set) var isUndoing = false
+    private(set) var undoMessage: String?
 
     @ObservationIgnored private weak var app: AppModel?
     @ObservationIgnored private var executor: CleanupExecutor?
@@ -35,6 +38,7 @@ final class CleanupCoordinator {
         self.rejected = rejected.map { (path: $0.0, reason: $0.1) }
         self.completion = completion
         stage = .review
+        undoMessage = nil
         activePlan = plan
     }
 
@@ -84,6 +88,20 @@ final class CleanupCoordinator {
         stage = .review
         rejected = []
         completion = nil
+        undoMessage = nil
+    }
+
+    /// Puts back everything the finished cleanup moved to the Trash, with the same checks as
+    /// History's Put Back (the item in the Trash must be the one moved, its place must be free).
+    func undo() async {
+        guard case .finished(let result) = stage, let app, !isUndoing, undoMessage == nil else { return }
+        let records = result.undoRecords
+        guard !records.isEmpty else { return }
+        isUndoing = true
+        defer { isUndoing = false }
+        await app.history.restore(records)
+        await app.refreshAfterUndo()
+        undoMessage = app.history.message ?? String(localized: "Put back \(records.count) items.")
     }
 
     func restore(_ record: CleanupItemRecord) async -> CleanupExecutor.RestoreOutcome {

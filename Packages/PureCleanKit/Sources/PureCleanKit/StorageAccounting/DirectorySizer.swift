@@ -10,7 +10,15 @@ public struct SizeSummary: Sendable, Hashable {
     public var newestModification: Date?
     /// Some descendants could not be read; sizes are a lower bound.
     public var isPartial = false
+    /// The refusal (`EPERM` or `EACCES`) that left part of it unread, if one did. `EPERM` wins: it is
+    /// the one a macOS setting can fix.
+    public var deniedErrno: Int32?
     public var hardLinkDuplicates: Int64 = 0
+
+    mutating func noteDenied(_ code: Int32) {
+        guard code == EPERM || code == EACCES, deniedErrno != EPERM else { return }
+        deniedErrno = code
+    }
 
     public init() {}
 }
@@ -46,8 +54,9 @@ public enum DirectorySizer {
                     if let st = entry.stat, summary.newestModification.map({ st.modified > $0 }) ?? true {
                         summary.newestModification = st.modified
                     }
-                case .unreadableDirectory, .error:
+                case .unreadableDirectory(let code), .error(let code):
                     summary.isPartial = true
+                    summary.noteDenied(code)
                 case .directoryPost, .cycle, .other:
                     break
                 }
@@ -55,6 +64,7 @@ public enum DirectorySizer {
             }
         } catch {
             summary.isPartial = true
+            if case FTSWalker.WalkError.cannotOpen(let code) = error { summary.noteDenied(code) }
         }
         summary.hardLinkDuplicates = ledger.duplicateCount
         return summary

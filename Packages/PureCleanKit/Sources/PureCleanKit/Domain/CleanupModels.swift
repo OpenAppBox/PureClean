@@ -228,6 +228,25 @@ public enum CleanupMode: String, Codable, Sendable, Hashable {
 }
 
 /// A reviewed, immutable list of items to move to Trash. Creating a plan never touches the filesystem.
+extension CleanupCandidate {
+    /// Low risk and no warning: data that rebuilds itself (caches, logs). The review groups these
+    /// and moves them without a second confirmation; everything goes to the Trash either way.
+    public var isRoutine: Bool { risk == .low && warning == nil }
+}
+
+extension CleanupResult {
+    /// The moved items as history records, for putting them all back right after the cleanup.
+    /// Built from this result, so it works even when detailed history is off.
+    public var undoRecords: [CleanupItemRecord] {
+        outcomes.enumerated().compactMap { index, outcome in
+            guard outcome.status == .movedToTrash, let trashPath = outcome.trashPath, let recordID = outcome.recordID else { return nil }
+            return CleanupItemRecord(id: recordID, operationID: operationID ?? 0, sequence: index, originalPath: outcome.path,
+                                     trashPath: trashPath, allocatedSize: outcome.allocatedSize, status: .movedToTrash,
+                                     message: nil, identity: outcome.identity, restoredAt: nil)
+        }
+    }
+}
+
 public struct CleanupPlan: Identifiable, Sendable, Hashable {
     public var id: UUID
     public var createdAt: Date
@@ -284,15 +303,25 @@ public struct CleanupItemOutcome: Identifiable, Sendable, Hashable {
     public var allocatedSize: Int64
     public var logicalSize: Int64
     public var message: String?
+    /// For a failed item that macOS refused: which protection refused it.
+    public var protection: ProtectionKind?
+    /// The item's row in the cleanup history (set by the executor once journaled).
+    public var recordID: Int64?
+    /// The reviewed item's identity, so Undo can check that the item in the Trash is the same one.
+    public var identity: FileIdentity?
 
     public init(path: String, status: CleanupItemStatus, trashPath: String? = nil, allocatedSize: Int64,
-                logicalSize: Int64, message: String? = nil) {
+                logicalSize: Int64, message: String? = nil, protection: ProtectionKind? = nil,
+                recordID: Int64? = nil, identity: FileIdentity? = nil) {
         self.path = path
         self.status = status
         self.trashPath = trashPath
         self.allocatedSize = allocatedSize
         self.logicalSize = logicalSize
         self.message = message
+        self.protection = protection
+        self.recordID = recordID
+        self.identity = identity
     }
 }
 

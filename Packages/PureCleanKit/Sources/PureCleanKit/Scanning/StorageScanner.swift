@@ -160,8 +160,9 @@ private struct ScanWorker {
         let roots = configuration.effectiveRoots
         let rootsJSON = String(data: (try? JSONEncoder().encode(roots)) ?? Data("[]".utf8), encoding: .utf8) ?? "[]"
         let excludedJSON = String(data: (try? JSONEncoder().encode(excluded)) ?? Data("[]".utf8), encoding: .utf8) ?? "[]"
-        try db.prepare("INSERT INTO scan_session(started_at, status, roots, excluded, small_threshold) VALUES (?, 'running', ?, ?, ?)")
-            .run(.of(startedAt), .text(rootsJSON), .text(excludedJSON), .int(configuration.smallFileThreshold))
+        try db.prepare("INSERT INTO scan_session(started_at, status, roots, excluded, small_threshold, summary_min_bytes) VALUES (?, 'running', ?, ?, ?, ?)")
+            .run(.of(startedAt), .text(rootsJSON), .text(excludedJSON), .int(configuration.smallFileThreshold),
+                 .int(GrowthAnalyzer.detailMinimum))
         sessionID = db.lastInsertRowID
         let maxStmt = try db.prepare("SELECT COALESCE(MAX(id), 0) FROM entry")
         _ = try maxStmt.step()
@@ -407,7 +408,9 @@ private struct ScanWorker {
                      dirCount: acc.dirCount, small: (acc.smallCount, acc.smallLogical, acc.smallAllocated),
                      flags: acc.flags, category: category,
                      lead: category == .unclassified ? Self.largestCategory(acc.categoryBytes) : nil)
-        if acc.depth <= 1 {
+        // Kept after the index is pruned, for "What grew": every top-level folder, and deeper folders
+        // large enough to explain a change.
+        if acc.depth <= 1 || (acc.depth <= GrowthAnalyzer.maxDetailDepth && acc.allocated >= GrowthAnalyzer.detailMinimum) {
             try insertSummary.run(.int(sessionID), .text(acc.path), .int(Int64(acc.depth)), .int(acc.logical), .int(acc.allocated), .int(acc.fileCount))
         }
         if stack.isEmpty {

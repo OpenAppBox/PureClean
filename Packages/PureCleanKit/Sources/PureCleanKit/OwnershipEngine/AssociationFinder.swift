@@ -244,6 +244,7 @@ public struct AssociationFinder: Sendable {
                     results[i].logicalSize = size.logicalSize
                     results[i].allocatedSize = size.allocatedSize
                     results[i].isPartiallyMeasured = size.isPartial
+                    results[i].deniedErrno = size.deniedErrno
                     if let newest = size.newestModification { results[i].modified = newest }
                 }
             }

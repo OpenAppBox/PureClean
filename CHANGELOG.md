@@ -1,5 +1,27 @@
 # What's new in PureClean
 
+## 1.1.0
+
+- **Simpler to start, simpler to read.** One permission for your Mac's disk, asked once on a setup
+  screen, covers your home folder, entire-disk scans and uninstalling apps. Settings → Permissions
+  shows everything PureClean may read, with Full Disk Access next to it.
+- **Lighter cleanup.** Caches and logs are grouped by kind and move to the Trash in one click;
+  anything that deserves a closer look keeps its full detail. **Undo** puts everything back.
+- **A calmer Overview.** Free space, what's ready to clean and one button come first; every number
+  is still one click away under Details. Turn on **Settings → General → Show details** to see it all
+  up front. "Orphaned Remnants" is now **Leftovers**.
+- **What grew.** See which folders grew since your last scan, a week, a month or three months ago —
+  down to the folder that explains it — in the Overview and in History → Changes.
+- **More developer locations:** Android emulators and SDK, Go, Maven, Flutter, Bun, Deno, JetBrains
+  caches, Ollama and LM Studio models, and project folders such as Rust `target`, Python venvs,
+  CocoaPods `Pods` and SwiftPM `.build`.
+- **Drop a folder or disk** on the window or the Dock icon to see what's inside.
+- **Optional menu bar item** with your free space, **Open at login** and a **low-space warning** — all
+  off until you turn them on.
+- When macOS protects part of an app's data, PureClean explains Full Disk Access where it matters.
+- Fixes: access to folders on external drives survives starting PureClean without the drive; faster
+  large cleanups and duplicate searches.
+
 ## 1.0.0 — On the Mac App Store
 
 - **PureMac is now PureClean.** Same app, new name.

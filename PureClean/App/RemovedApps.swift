@@ -1,7 +1,7 @@
 import Foundation
 import PureCleanKit
 
-/// The leftovers of one removed app, as the Orphaned Remnants page shows them.
+/// The leftovers of one removed app, as the Leftovers page shows them.
 struct RemovedApp: Identifiable, Hashable {
     /// The lower-cased identifier the items are named after.
     let id: String

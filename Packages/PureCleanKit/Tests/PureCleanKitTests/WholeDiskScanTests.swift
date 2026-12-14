@@ -3,8 +3,8 @@ import Testing
 @testable import PureCleanKit
 
 /// A whole-disk scan must look like a home-folder scan, only bigger: real categories (not
-/// everything "System & Other"), colors for mixed folders, and changes compared only between
-/// scans of the same locations.
+/// everything "System & Other") and colors for mixed folders. (Comparing a whole-disk scan with a
+/// home-folder scan is covered by "What grew".)
 @Suite("Whole-disk scans")
 struct WholeDiskScanTests {
     @Test func diskRootHasNoCategoryOfItsOwn() {
@@ -35,26 +35,5 @@ struct WholeDiskScanTests {
         let films = try #require(try await store.entry(sessionID: session.id, path: f.path("films")))
         #expect(films.category == .media)
         #expect(films.leadCategory == nil)                       // clear category: nothing extra stored
-    }
-
-    @Test func changesCompareOnlyScansOfTheSameLocations() async throws {
-        let f = try Fixture()
-        let url = f.databaseURL()
-        let store = try LocalStore(url: url)
-        let home = #"[{"kind":"home","path":"/Users/alex"}]"#
-        let disk = #"[{"kind":"dataVolume","path":"/System/Volumes/Data"}]"#
-        let db = try SQLiteConnection(path: url.path)
-        for (id, roots, movies) in [(1, home, 100), (2, home, 150), (3, disk, 0)] {
-            try db.prepare("INSERT INTO scan_session(id, started_at, status, roots) VALUES (?, 0, 'completed', ?)").run(.int(Int64(id)), .text(roots))
-            if movies > 0 {
-                try db.prepare("INSERT INTO root_summary VALUES (?, '/Users/alex/Movies', 1, ?, ?, 1)").run(.int(Int64(id)), .int(Int64(movies)), .int(Int64(movies)))
-            }
-        }
-        // The newest scan (whole disk) has no earlier whole-disk scan: nothing to compare.
-        #expect(try await store.topLevelChanges().isEmpty)
-        try db.execute("DELETE FROM scan_session WHERE id = 3")
-        let changes = try await store.topLevelChanges()
-        #expect(changes.count == 1)
-        #expect(changes.first?.previous == 100 && changes.first?.current == 150)
     }
 }

@@ -248,6 +248,8 @@ public struct AppAssociation: Identifiable, Sendable, Hashable {
     public var warning: String?
     /// Some contents could not be read, so the size is a lower bound.
     public var isPartiallyMeasured: Bool = false
+    /// The refusal that left it partly unread (`EPERM` or `EACCES`), if one did; see `ProtectionKind`.
+    public var deniedErrno: Int32?
 
     public init(path: String, kind: AssociationKind, confidence: AssociationConfidence, evidence: [Evidence],
                 logicalSize: Int64? = nil, allocatedSize: Int64? = nil, modified: Date? = nil,

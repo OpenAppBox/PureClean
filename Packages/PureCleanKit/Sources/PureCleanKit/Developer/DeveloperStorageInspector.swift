@@ -3,17 +3,19 @@ import Foundation
 /// A developer-related storage location or tool-managed resource.
 public struct DeveloperItem: Identifiable, Sendable, Hashable {
     public enum Group: String, Sendable, CaseIterable {
-        case xcode, simulators, packageManagers, containers, mlModels
-        /// Dependencies installed inside projects (node_modules), found by the storage scan.
+        case xcode, simulators, android, packageManagers, ides, containers, mlModels
+        /// Folders inside projects (node_modules, build output, virtual environments), found by the storage scan.
         case projects
         public var displayName: String {
             switch self {
             case .xcode: String(localized: "Xcode", bundle: .module)
             case .simulators: String(localized: "Simulators", bundle: .module)
+            case .android: String(localized: "Android", bundle: .module)
             case .packageManagers: String(localized: "Package Managers & Build Caches", bundle: .module)
+            case .ides: String(localized: "IDEs", bundle: .module)
             case .containers: String(localized: "Docker", bundle: .module)
             case .mlModels: String(localized: "Model & Tool Caches", bundle: .module)
-            case .projects: String(localized: "Project Dependencies", bundle: .module)
+            case .projects: String(localized: "Project Dependencies & Builds", bundle: .module)
             }
         }
     }
@@ -37,7 +39,8 @@ public struct DeveloperItem: Identifiable, Sendable, Hashable {
     public var risk: RiskLevel
     public var warning: String?
     public var handling: Handling
-    /// For `.selectChildren`: the immediate children with sizes.
+    /// For `.selectChildren`: the immediate children with sizes. Some inspect-only locations list
+    /// their contents too (Ollama models, Android emulators); those children can't be selected.
     public var children: [Child]
     /// Supported tool command the user can run explicitly (shown as text, executed only on request).
     public var toolCommandHint: String?
@@ -107,6 +110,18 @@ public struct DeveloperStorageInspector: Sendable {
         var warning: String?
         var handling: DeveloperItem.Handling
         var hint: String?
+        /// How an inspect-only location lists its contents (selectable locations always list their folders).
+        var listing: Listing = .none
+    }
+
+    enum Listing {
+        case none
+        /// Each visible item inside, with its size.
+        case contents
+        /// Emulators in `~/.android/avd`.
+        case androidDevices
+        /// Models in Ollama's store, read from its manifests.
+        case ollamaModels
     }
 
     var specs: [Spec] {
@@ -153,11 +168,46 @@ public struct DeveloperStorageInspector: Sendable {
                  relative: "Library/Containers/com.docker.docker/Data", risk: .protected,
                  warning: String(localized: "Deleting this destroys every image, container and volume. Use Docker’s own tools.", bundle: .module),
                  handling: .inspectOnly(reason: String(localized: "Inspect only. Manage images and volumes in Docker Desktop or with `docker` commands.", bundle: .module))),
+            Spec(id: "android.avd", group: .android, title: String(localized: "Android Emulators", bundle: .module), detail: String(localized: "Each virtual device’s disk images, installed apps and data.", bundle: .module),
+                 relative: ".android/avd", risk: .review,
+                 handling: .inspectOnly(reason: String(localized: "Managed by Android Studio. Delete emulators in its Device Manager: each one is a folder plus a settings file, and removing only the folder breaks it.", bundle: .module)),
+                 listing: .androidDevices),
+            Spec(id: "android.sdk", group: .android, title: String(localized: "Android SDK", bundle: .module), detail: String(localized: "Platforms, system images, build tools and the NDK installed by Android Studio’s SDK Manager.", bundle: .module),
+                 relative: "Library/Android/sdk", risk: .review,
+                 handling: .inspectOnly(reason: String(localized: "Managed by Android Studio. Remove packages in its SDK Manager, or with `sdkmanager --uninstall`.", bundle: .module)),
+                 hint: "sdkmanager --uninstall <package>", listing: .contents),
+            Spec(id: "pm.go.mod", group: .packageManagers, title: String(localized: "Go module cache", bundle: .module), detail: String(localized: "Downloaded module sources shared by all Go projects. Go makes these files read-only, so only the whole folder can be removed.", bundle: .module),
+                 relative: "go/pkg/mod", risk: .review, handling: .selectItem, hint: "go clean -modcache"),
+            Spec(id: "pm.go.build", group: .packageManagers, title: String(localized: "Go build cache", bundle: .module), detail: String(localized: "Compiled packages. Go rebuilds them when needed.", bundle: .module),
+                 relative: "Library/Caches/go-build", risk: .low, handling: .selectItem, hint: "go clean -cache"),
+            Spec(id: "pm.maven", group: .packageManagers, title: String(localized: "Maven repository", bundle: .module), detail: String(localized: "Downloaded Java libraries and plugins.", bundle: .module),
+                 relative: ".m2/repository", risk: .review,
+                 warning: String(localized: "Also holds libraries you installed yourself with `mvn install`; those can’t be downloaded again.", bundle: .module),
+                 handling: .selectItem),
+            Spec(id: "pm.pub", group: .packageManagers, title: String(localized: "Dart & Flutter package cache", bundle: .module), detail: String(localized: "Downloaded Dart and Flutter packages.", bundle: .module),
+                 relative: ".pub-cache", risk: .review, handling: .selectItem, hint: "flutter pub cache clean"),
+            Spec(id: "pm.bun", group: .packageManagers, title: String(localized: "Bun cache", bundle: .module), detail: String(localized: "Downloaded packages.", bundle: .module),
+                 relative: ".bun/install/cache", risk: .low, handling: .selectItem, hint: "bun pm cache rm"),
+            Spec(id: "pm.deno", group: .packageManagers, title: String(localized: "Deno cache", bundle: .module), detail: String(localized: "Downloaded modules and compiled code.", bundle: .module),
+                 relative: "Library/Caches/deno", risk: .low, handling: .selectItem, hint: "deno clean"),
+            Spec(id: "ide.jetbrains", group: .ides, title: String(localized: "JetBrains IDE caches", bundle: .module), detail: String(localized: "Indexes and caches, one folder per IDE version. Folders of versions you no longer use can go; an IDE you still use rebuilds its indexes.", bundle: .module),
+                 relative: "Library/Caches/JetBrains", risk: .low, handling: .selectChildren),
+            Spec(id: "ml.ollama", group: .mlModels, title: String(localized: "Ollama models", bundle: .module), detail: String(localized: "Models downloaded with Ollama. Models built on the same base share data, so removing one can free less than its size.", bundle: .module),
+                 relative: ".ollama/models", risk: .protected,
+                 handling: .inspectOnly(reason: String(localized: "Inspect only. Remove models with Ollama, which keeps the data other models still use.", bundle: .module)),
+                 hint: "ollama rm <model>", listing: .ollamaModels),
+            Spec(id: "ml.lmstudio", group: .mlModels, title: String(localized: "LM Studio models", bundle: .module), detail: String(localized: "Models downloaded in LM Studio, one folder per publisher.", bundle: .module),
+                 relative: ".lmstudio/models", risk: .review, warning: String(localized: "Models can be very large to download again.", bundle: .module), handling: .selectChildren),
             Spec(id: "ml.huggingface", group: .mlModels, title: String(localized: "Hugging Face cache", bundle: .module), detail: String(localized: "Downloaded models and datasets.", bundle: .module), relative: ".cache/huggingface",
                  risk: .review, warning: String(localized: "Models can be very large to download again.", bundle: .module), handling: .selectChildren),
             Spec(id: "ml.xdg", group: .mlModels, title: String(localized: "~/.cache", bundle: .module), detail: String(localized: "Tool caches following the XDG convention (all tools combined).", bundle: .module), relative: ".cache",
                  risk: .review, warning: String(localized: "Shared by many tools; review each folder.", bundle: .module), handling: .selectChildren),
         ]
+    }
+
+    /// The names PureClean gives developer locations, by path ("Docker Desktop data").
+    public var locationTitles: [String: String] {
+        Dictionary(specs.map { (home + "/" + $0.relative, $0.title) }, uniquingKeysWith: { first, _ in first })
     }
 
     public func inspect() async -> [DeveloperItem] {
@@ -171,23 +221,61 @@ public struct DeveloperStorageInspector: Sendable {
         for spec in present {
             let path = home + "/" + spec.relative
             var children: [DeveloperItem.Child] = []
-            if case .selectChildren = spec.handling {
-                let names = AssociationFinder.children(of: path).filter { !$0.hasPrefix(".") }
-                let childPaths = names.map { path + "/" + $0 }.filter {
-                    if case .success(let st) = FileStat.lstat($0) { return st.identity.type != .symlink }
-                    return false
-                }
-                let childSizes = await DirectorySizer.measureAll(childPaths, maxConcurrency: 3)
-                children = childPaths.compactMap { childPath in
-                    guard let size = childSizes[childPath] else { return nil }
-                    return DeveloperItem.Child(path: childPath, name: (childPath as NSString).lastPathComponent, size: size, modified: size.newestModification)
-                }.sorted { $0.size.allocatedSize > $1.size.allocatedSize }
+            var listing = spec.listing
+            if case .selectChildren = spec.handling { listing = .contents }
+            switch listing {
+            case .none:
+                break
+            case .contents:
+                children = await Self.measuredChildren(of: path)
+            case .androidDevices:
+                children = await Self.androidDevices(in: path)
+            case .ollamaModels:
+                children = await Task.detached(priority: .utility) { OllamaModels.list(modelsFolder: path) }.value
             }
             items.append(DeveloperItem(id: spec.id, group: spec.group, title: spec.title, detail: spec.detail, path: path,
                                        size: sizes[path], risk: spec.risk, warning: spec.warning, handling: spec.handling,
                                        children: children, toolCommandHint: spec.hint))
         }
         return items
+    }
+
+    /// Each visible item inside `path` (symlinks left out), measured, largest first.
+    static func measuredChildren(of path: String, include: (String) -> Bool = { _ in true }) async -> [DeveloperItem.Child] {
+        let names = AssociationFinder.children(of: path).filter { !$0.hasPrefix(".") && include($0) }
+        let childPaths = names.map { path + "/" + $0 }.filter {
+            if case .success(let st) = FileStat.lstat($0) { return st.identity.type != .symlink }
+            return false
+        }
+        let childSizes = await DirectorySizer.measureAll(childPaths, maxConcurrency: 3)
+        return childPaths.compactMap { childPath in
+            guard let size = childSizes[childPath] else { return nil }
+            return DeveloperItem.Child(path: childPath, name: (childPath as NSString).lastPathComponent, size: size, modified: size.newestModification)
+        }.sorted { $0.size.allocatedSize > $1.size.allocatedSize }
+    }
+
+    /// Android emulators: each `<id>.avd` folder, named as Android Studio shows it (`avd.ini.displayname`
+    /// in its `config.ini`), else by its id with underscores as spaces.
+    static func androidDevices(in path: String) async -> [DeveloperItem.Child] {
+        await measuredChildren(of: path) { $0.hasSuffix(".avd") }.map { child in
+            var child = child
+            child.name = androidDeviceName(avdFolder: child.path)
+            return child
+        }
+    }
+
+    static func androidDeviceName(avdFolder: String) -> String {
+        if let config = try? String(contentsOfFile: avdFolder + "/config.ini", encoding: .utf8) {
+            for line in config.split(whereSeparator: \.isNewline) {
+                let parts = line.split(separator: "=", maxSplits: 1)
+                if parts.count == 2, parts[0].trimmingCharacters(in: .whitespaces) == "avd.ini.displayname" {
+                    let name = parts[1].trimmingCharacters(in: .whitespaces)
+                    if !name.isEmpty { return name }
+                }
+            }
+        }
+        let id = ((avdFolder as NSString).lastPathComponent as NSString).deletingPathExtension
+        return id.replacingOccurrences(of: "_", with: " ")
     }
 
     // MARK: Simulators

@@ -354,7 +354,7 @@ private struct HealthChecks: View {
             return AnyView(Button("Open Activity Monitor") { SystemActions.openActivityMonitor() }
                 .buttonStyle(.glow(.secondary, prominent: false)))
         case "launch.broken":
-            return AnyView(Button("Review Orphaned Remnants") { navigate(.orphans) }
+            return AnyView(Button("Review Leftovers") { navigate(.orphans) }
                 .buttonStyle(.glow(.secondary, prominent: false)))
         default:
             return nil
@@ -496,7 +496,7 @@ private struct LaunchItemsCard: View {
             if !item.programExists && item.scope == .userAgent {
                 Button("Review…") { navigate(.orphans) }
                     .buttonStyle(.glow(.secondary, prominent: false)).controlSize(.small)
-                    .help("Your launch agents with a missing program are listed under Orphaned Remnants, where you can move them to the Trash after review.")
+                    .help("Your launch agents with a missing program are listed under Leftovers, where you can move them to the Trash after review.")
             }
             Button { SystemActions.revealInFinder([item.plistPath]) } label: { Image(systemName: "magnifyingglass") }
                 .buttonStyle(.borderless)

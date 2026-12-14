@@ -28,6 +28,11 @@ enum SystemActions {
         openSettings("x-apple.systempreferences:com.apple.preference.security?Privacy_AppBundles")
     }
 
+    /// System Settings → Notifications, on PureClean's entry.
+    static func openNotificationSettings() {
+        openSettings("x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=\(Bundle.main.bundleIdentifier ?? "")")
+    }
+
     static func openLoginItemsSettings() {
         openSettings("x-apple.systempreferences:com.apple.LoginItems-Settings.extension")
     }
